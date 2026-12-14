@@ -43,6 +43,7 @@ state.json
 *.tar.gz
 /tmp/
 /checks/
+/browser-shares/
 /.history/
 /docs/DELIVERY*.md
 /docs/VERIFICATION-*.md

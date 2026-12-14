@@ -30,7 +30,15 @@ def attach(node,aid,title):
     agents.append(p)
     p.stdin.write(json.dumps(dict(jsonrpc='2.0',id=1,method='initialize',params=dict(protocolVersion='2025-06-18',capabilities={},clientInfo=dict(name='test',version='1')))).encode()+b'\n')
     p.stdin.flush()
-    assert 'result' in json.loads(p.stdout.readline())
+    # A notification may arrive before the response. Match our JSON-RPC id.
+    while True:
+        message=json.loads(p.stdout.readline())
+        if message.get('id')==1:
+            assert 'result' in message, message
+            break
+        assert 'method' in message and 'id' not in message, message
+    p.stdin.write(b'{"jsonrpc":"2.0","method":"notifications/initialized"}\n')
+    p.stdin.flush()
 def test():
     for n in 'ABC':
         with socket.socket() as s:
@@ -84,6 +92,8 @@ def test():
         messages=json.loads(run('C','call','mesh.message.inbox','-',data=json.dumps(dict(agent_id=dst))))['messages']
         assert {m['body'] for m in messages}=={src+'->'+dst for src in ['codex','buddy','qwen']}
     print('PASS full triangle 3 x 2 addressing')
+    from file_checks import check_files
+    check_files(aid,cid,root,run,binary,env)
 with tempfile.TemporaryDirectory(prefix='mesh-net-') as tmp:
     root=Path(tmp)
     try:test()

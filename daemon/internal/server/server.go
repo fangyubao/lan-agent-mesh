@@ -127,6 +127,8 @@ func (s *Server) routes() {
 	s.mux.Handle("POST /v1/transfers/{id}/decision", s.localAuth(http.HandlerFunc(s.handleTransferDecision)))
 	s.mux.Handle("GET /v1/transfers/{id}/status", s.localAuth(http.HandlerFunc(s.handleTransferStatus)))
 	s.mux.Handle("POST /v1/transfers/{id}/download", s.localAuth(http.HandlerFunc(s.handleTransferDownload)))
+	s.mux.Handle("POST /v1/browser", s.localAuth(http.HandlerFunc(s.localBrowser)))
+	s.paired.Handle("POST /v1/peer/browser", s.peerAuth(http.HandlerFunc(s.peerBrowser)))
 	s.mux.Handle("GET /v1/fs/shares", s.localAuth(http.HandlerFunc(s.handleShares)))
 	s.mux.Handle("GET /v1/fs/list", s.localAuth(http.HandlerFunc(s.handleFSList)))
 	s.mux.Handle("GET /v1/fs/read", s.localAuth(http.HandlerFunc(s.handleFSRead)))

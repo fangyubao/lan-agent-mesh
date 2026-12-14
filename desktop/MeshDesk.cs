@@ -32,7 +32,7 @@ public class Graph {
  public bool sharing;
  public Device[] nodes;
 }
-class Desk : Window {
+partial class Desk : Window {
  static string folder=AppDomain.CurrentDomain.BaseDirectory;
  static string exe=IOPath.Combine(folder,"mesh-daemon-windows-amd64.exe");
  static string config=IOPath.GetFullPath(Environment.GetEnvironmentVariable("MESH_CONFIG")??IOPath.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"LANAgentMesh","config.json"));
@@ -91,7 +91,7 @@ class Desk : Window {
   ps.StandardOutputEncoding=ps.StandardErrorEncoding=Encoding.UTF8;
   using(var p=Process.Start(ps)){
    var data=p.StandardOutput.ReadToEndAsync();var err=p.StandardError.ReadToEndAsync();
-   p.StandardInput.WriteLine(input);p.StandardInput.Close();
+   var bytes=Encoding.UTF8.GetBytes(input+"\n");p.StandardInput.BaseStream.Write(bytes,0,bytes.Length);p.StandardInput.Close();
    if(!p.WaitForExit(18000)){p.Kill();throw new Exception("操作超时，请检查节点地址。");}
    if(p.ExitCode!=0)throw new Exception(err.Result.Trim());
    return data.Result.Trim();
@@ -181,7 +181,7 @@ class Desk : Window {
  }
  static string ConnectionPrompt(string node){
   var helper=IOPath.Combine(folder,"MeshConnect.exe");
-  if(!File.Exists(helper))throw new Exception("缺少 MeshConnect.exe，请将新版压缩包完整解压到同一目录。");
+  if(!File.Exists(helper))throw new Exception("缺少 MeshConnect.exe，请重新安装，或完整解压便携版。");
   return String.Join("\r\n",new[]{
    "请将当前项目里的你接入本机 LAN Agent Mesh，直接完成安装、连接和验证。目标节点为 "+Literal(node)+"。只处理当前项目，不读取或输出令牌，不改其他项目。",
    "",
@@ -231,7 +231,7 @@ class Desk : Window {
  static Border Label(string s,string fg,string bg){return Box(Pad(T(s,11,fg,true),8,4,8,4),bg,5);}
  void Draw(){
   var nodes=graph.nodes;
-  var here=nodes.FirstOrDefault(n=>n.node_id==selected)??nodes[0];selected=here.node_id;
+  var here=nodes.FirstOrDefault(n=>n.node_id==selected)??nodes[0];if(!browsing)selected=here.node_id;
   summary.Text=nodes.Count(n=>n.online)+" 台在线设备     /     "+nodes.Sum(n=>n.agents.Count(a=>a.online))+" 个在线 Agent     /     "+nodes.Count(n=>!n.online)+" 台离线";
   invite.IsEnabled=add.IsEnabled=graph.sharing;
   board.Children.Clear();
@@ -264,7 +264,7 @@ class Desk : Window {
     double h=62+Math.Max(1,n.agents.Length)*30;
     Border box=Box(card,white,10,3);box.Width=width;box.Height=h;
     box.BorderBrush=C(n.node_id==selected?blue:"#C6D5E6");box.BorderThickness=new Thickness(n.node_id==selected?2:1);
-    box.Cursor=Cursors.Hand;box.MouseLeftButtonUp+=(o,e)=>{selected=n.node_id;Draw();};
+    box.Cursor=Cursors.Hand;box.MouseLeftButtonUp+=(o,e)=>{selected=n.node_id;Draw();OpenFiles(selected);};
     points[n.node_id]=new Point(x,y+h/2);blocks[n.node_id]=box;
     y+=h+43;
    }
@@ -328,10 +328,11 @@ class Desk : Window {
   var top=new DockPanel{Margin=new Thickness(26,15,26,15)};
   DockTo(top,Pad(Glyph("\uE968",26,"#83CBFF"),0,0,12,0),Dock.Left);
   DockTo(top,T("LAN Agent Mesh",20,white,true),Dock.Left);
-  DockTo(top,Pad(T("设备网络",14,"#BACFE8"),22,0,0,0),Dock.Left);
+  DockTo(top,Pad(Btn("网络拓扑",BackToMap),24,0,0,0),Dock.Left);
+  DockTo(top,Pad(Btn("文件浏览器",()=>OpenFiles(selected)),8,0,0,0),Dock.Left);
   var choose=Btn("节点配置",Profile);
   choose.ToolTip=config;DockTo(top,choose,Dock.Right);
-  DockTo(top,Pad(T("0.4.0    /    PREVIEW 2",11,"#9DB7D3",true),0,0,16,0),Dock.Right);
+  DockTo(top,Pad(T("0.4.0    /    PREVIEW 3",11,"#9DB7D3",true),0,0,16,0),Dock.Right);
   top.Children.Add(new Border());
   DockTo(shell,Box(top,"#112743",0),Dock.Top);
   var controls=new DockPanel{Margin=new Thickness(26,20,26,18)};
@@ -343,7 +344,7 @@ class Desk : Window {
   DockTo(shell,controls,Dock.Top);
   var foot=new DockPanel{Margin=new Thickness(26,14,26,16)};stamp=T("",12,muted);
   DockTo(foot,stamp,Dock.Right);
-  foot.Children.Add(T("每 3 秒更新    ·    单击设备查看详情，单击 Agent 复制地址",12,muted));
+  foot.Children.Add(T("每 3 秒更新    ·    单击节点浏览文件，右侧可复制 Agent 地址",12,muted));
   DockTo(shell,foot,Dock.Bottom);
   var content=new DockPanel{Margin=new Thickness(26,0,26,0)};
   var side=Box(new ScrollViewer{Content=inspect,VerticalScrollBarVisibility=ScrollBarVisibility.Auto},white,12,20);
@@ -352,7 +353,7 @@ class Desk : Window {
   var dots=new DrawingBrush(new GeometryDrawing(C("#D5E1EF"),null,new EllipseGeometry(new Point(1,1),1,1))){TileMode=TileMode.Tile,Viewport=new Rect(0,0,19,19),ViewportUnits=BrushMappingMode.Absolute,Viewbox=new Rect(0,0,19,19),ViewboxUnits=BrushMappingMode.Absolute};
   var grid=new Grid{Background=dots};grid.Children.Add(new ScrollViewer{Content=board,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Auto});
   var area=Box(grid,"#FBFDFF",12,1);area.BorderBrush=C(line);area.BorderThickness=new Thickness(1);
-  content.Children.Add(area);shell.Children.Add(content);
+  content.Children.Add(area);shell.Children.Add(content);topologyView=new UIElement[]{controls,foot,content};BuildBrowser();
  }
  async void RefreshGraph(){
   if(busy)return;busy=true;
@@ -361,13 +362,17 @@ class Desk : Window {
    if(previous!=raw){
     graph=json.Deserialize<Graph>(raw);
     if(graph==null||graph.nodes==null||graph.nodes.Length==0)throw new Exception("未收到拓扑信息");
-    Draw();previous=raw;
+    Draw();bool recovered=previous==null;previous=raw;
+    if(browsing){
+     DrawFileTabs();
+     if(device==null||!device.online||device.route=="indirect"){ClearPath();await LoadFiles();}else if(recovered)await ReloadFiles();
+    }
    }
    stamp.Text="已同步   "+DateTime.Now.ToString("HH:mm:ss");
   }catch(Exception ex){
    stamp.Text="服务未连接，请检查配置或重新启动";stamp.ToolTip=ex.Message;
    add.IsEnabled=invite.IsEnabled=false;previous=null;
-   board.Children.Clear();inspect.Children.Clear();summary.Text="本机服务不可用";
+   board.Children.Clear();inspect.Children.Clear();summary.Text="本机服务不可用";if(browsing){chatLoad++;navigation++;rows.Children.Clear();hint.Text="本机服务不可用";shareButton.IsEnabled=false;}
   }finally{busy=false;}
  }
  async void Launch(){
@@ -389,7 +394,9 @@ class Desk : Window {
   }catch(Exception e){Warn(e.Message);Close();}
  }
  void Render(string file){
-  graph=json.Deserialize<Graph>(Cli("topology -json"));Draw();
+  graph=json.Deserialize<Graph>(Cli("topology -json"));Draw();SaveFrame(file);
+ }
+ void SaveFrame(string file){
   shell.Measure(new Size(1240,720));shell.Arrange(new Rect(0,0,1240,720));shell.UpdateLayout();
   var target=new RenderTargetBitmap(1240,720,96,96,PixelFormats.Pbgra32);target.Render(shell);
   var png=new PngBitmapEncoder();png.Frames.Add(BitmapFrame.Create(target));
@@ -407,6 +414,20 @@ class Desk : Window {
   }
   if(args.Length==2&&args[0]=="--snapshot"){
    try{desk.Render(args[1]);return 0;}catch{return 1;}
+  }
+  if(args.Length>=2&&args[0]=="--files-snapshot"){
+   app.Startup+=async (s,e)=>{
+    try{
+     desk.graph=desk.json.Deserialize<Graph>(Cli("topology -json"));desk.Draw();
+     desk.selected=args.Length>2?args[2]:desk.graph.self;
+     foreach(var v in desk.topologyView)v.Visibility=Visibility.Collapsed;
+     desk.filesView.Visibility=Visibility.Visible;
+     if(args.Length>3)desk.fileAgent=args[3];
+     if(args.Length>4)desk.chatId=args[4];
+     await desk.ReloadFiles();desk.SaveFrame(args[1]);app.Shutdown(0);
+    }catch(Exception ex){Console.Error.WriteLine(ex);app.Shutdown(1);}
+   };
+   return app.Run();
   }
   desk.Loaded+=(s,e)=>desk.Launch();
   return app.Run(desk);

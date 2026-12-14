@@ -126,7 +126,7 @@ func (s *Server) handleReply(w http.ResponseWriter, r *http.Request) {
 }
 
 // Only dispatch to the peer JSON mux. Never use a URL from a poll for
-// networking, expose local tools/files, or accept a caller-supplied identity.
+// networking, expose local-only routes, or accept a caller-supplied identity.
 func (s *Server) dispatchPeer(ctx context.Context, peer config.Peer, call peerCall) peerReply {
 	u, err := url.ParseRequestURI(call.Path)
 	if err != nil || u.IsAbs() || u.Host != "" || !strings.HasPrefix(u.Path, "/v1/peer/") || (call.Method != "GET" && call.Method != "POST") || len(call.Body) > 2<<20 {

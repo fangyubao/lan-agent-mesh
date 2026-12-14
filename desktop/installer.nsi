@@ -1,4 +1,4 @@
-﻿Unicode true
+Unicode true
 RequestExecutionLevel user
 ManifestDPIAware true
 SetCompressor /SOLID zlib
@@ -6,7 +6,7 @@ SetCompressor /SOLID zlib
 !include "x64.nsh"
 
 !define PRODUCT "LAN Agent Mesh"
-!define VERSION "0.4.0-preview.2"
+!define VERSION "0.4.0-preview.3"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\LANAgentMesh"
 !define HOME "$LOCALAPPDATA\Programs\LAN Agent Mesh"
 !define CLI "mesh-daemon-windows-amd64.exe"
@@ -15,10 +15,10 @@ Name "${PRODUCT}"
 OutFile "..\dist\LAN-Agent-Mesh-${VERSION}-win-x64-Setup.exe"
 InstallDir "${HOME}"
 BrandingText "MeshDesk  |  ${VERSION}"
-VIProductVersion "0.4.0.2"
+VIProductVersion "0.4.0.3"
 VIAddVersionKey "ProductName" "${PRODUCT}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
-VIAddVersionKey "FileVersion" "0.4.0.2"
+VIAddVersionKey "FileVersion" "0.4.0.3"
 VIAddVersionKey "FileDescription" "LAN Agent Mesh Windows x64 Setup"
 VIAddVersionKey "LegalCopyright" "Copyright 2026 LAN Agent Mesh contributors"
 

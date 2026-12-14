@@ -75,6 +75,8 @@ func client() (gateway.Client, error) {
 func runClient(args []string) error {
 	ctx := context.Background()
 	switch args[0] {
+	case "files":
+		return files(args)
 	case "setup", "topology", "device":
 		return manage(args)
 	case "adapter-test":
@@ -101,7 +103,7 @@ func runClient(args []string) error {
 		_, err := os.Stdout.Write(gateway.Catalog)
 		return err
 	case "help", "--help", "-h":
-		fmt.Println("setup -ip IP [-name NAME] [-port 47831] | device invite | device add | topology [-json]\nmesh-daemon [daemon] [-config FILE] | mcp | mcp-flat | tools | call NAME [JSON or - for stdin] | events | adapter-test FILE | -version\nClient settings: MESH_CONFIG, MESH_DAEMON_URL, MESH_LOCAL_TOKEN, MESH_CA_FILE")
+		fmt.Println("setup -ip IP [-name NAME] [-port 47831] | device invite | device add | topology [-json] | files [threads]\nmesh-daemon [daemon] [-config FILE] | mcp | mcp-flat | tools | call NAME [JSON or - for stdin] | events | adapter-test FILE | -version\nClient settings: MESH_CONFIG, MESH_DAEMON_URL, MESH_LOCAL_TOKEN, MESH_CA_FILE")
 		return nil
 	}
 	c, err := client()

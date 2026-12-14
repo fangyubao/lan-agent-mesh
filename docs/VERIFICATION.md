@@ -1,8 +1,12 @@
 # 验证记录
 
+## Preview 3 文件浏览器
+
+Windows x64，Go 1.24.4。运行 `go test -count=1 ./...`、`go vet ./...` 和 `python scripts/test-topology.py`。同机三个 HTTPS 节点、六个 MCP 测试身份、两场聊天。覆盖设备与聊天目录隔离、第三台设备无权访问、非参与 Agent、中文子目录和文本、越界路径、二进制与超限文件拒绝、暂停与恢复、取消共享后拒绝读取及保留原文件。通过 WPF 离屏渲染检查了本机和远端界面。未逐项手工点击文件选择器。Linux x64 交叉编译，未在独立 Linux 主机实跑此版本。
+
 ## Windows x64 安装程序
 
-使用 NSIS 3.13 将 Preview 2 的三个 Windows 程序封装为离线安装包。通过 `scripts/test-installer.ps1` 实测静默安装、程序哈希、开始菜单、卸载登记、模拟文件被占用、同版本原位重装、已安装客户端的 MCP 调用和心跳、卸载及快捷方式清理。未测试跨版本升级或手工点击安装向导。
+使用 NSIS 3.13 将 Preview 3 的三个 Windows 程序封装为离线安装包。通过 `scripts/test-installer.ps1` 实测静默安装、程序哈希、开始菜单、卸载登记、模拟文件被占用、同版本原位重装、已安装客户端的 MCP 调用和心跳、卸载及快捷方式清理。未测试跨版本升级或手工点击安装向导。
 
 ## MeshDesk Preview 2 项目接入
 

@@ -1,12 +1,16 @@
-# LAN Agent Mesh · MeshDesk Preview 2
+# LAN Agent Mesh · MeshDesk Preview 3
 
-**[下载 Windows x64 离线安装程序（6.8 MB）](https://github.com/fangyubao/lan-agent-mesh/releases/download/v0.4.0-preview.2/LAN-Agent-Mesh-0.4.0-preview.2-win-x64-Setup.exe)** · [便携 ZIP、Linux x64 和校验值](https://github.com/fangyubao/lan-agent-mesh/releases/tag/v0.4.0-preview.2)
+**[下载 Windows x64 离线安装程序（6.9 MB）](https://github.com/fangyubao/lan-agent-mesh/releases/download/v0.4.0-preview.3/LAN-Agent-Mesh-0.4.0-preview.3-win-x64-Setup.exe)** · [便携 ZIP、Linux x64 和校验值](https://github.com/fangyubao/lan-agent-mesh/releases/tag/v0.4.0-preview.3)
 
 双击安装程序，从开始菜单打开 LAN Agent Mesh。无需解压、管理员权限或 Go 环境。需要 .NET Framework 4.8 或更高版本。此预览版尚未签名，Windows 可能提示未知发布者。
 
 **接入本机 Agent**。点击桌面端本机节点的「接入本机 Agent」，把自动复制的提示词发到目标项目聊天。已连接时直接验证，缺少客户端时按需安装。详见[项目接入流程](docs/NETWORK.md#把一段提示词发到目标项目)。
 
-本次更新为 Windows 桌面和项目接入助手，兼容随包附带的 0.4.0-preview.1 服务端和 MCP。
+**[文件浏览器](docs/FILES.md)**。单击拓扑节点，选择「设备文件」或依次选择本机 Agent 和 Mesh 聊天。选中本机后点击「共享文件夹」指定授权设备，切换到对方节点可查看对方授权给本机的文件夹。支持只读预览 256 KiB 以内的 UTF-8 文本。
+
+跨设备浏览需要两端升级到 Preview 3。升级前请先完成当前任务、退出桌面和 Agent 客户端，并停止旧版后台服务。关闭桌面窗口时后台服务仍可能在运行。
+
+![文件浏览器](docs/files.png)
 
 **首次使用请看 [桌面端与 CLI 配对指南](docs/NETWORK.md)**。Windows 便携版解压后打开 `dist/MeshDesk.exe`。Linux 使用 `setup`、`daemon`、`device invite`、`device add` 和 `topology`。两种入口管理同一个节点，支持多设备的 Agent 拓扑共享。请在首次直接运行传统 daemon 前选择桌面向导或 setup，以生成支持局域网配对的 HTTPS 配置。
 

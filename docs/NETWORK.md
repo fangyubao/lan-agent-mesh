@@ -1,10 +1,12 @@
 # 设备和 Agent 管理
 
-Windows x64 可[下载离线安装程序](https://github.com/fangyubao/lan-agent-mesh/releases/download/v0.4.0-preview.2/LAN-Agent-Mesh-0.4.0-preview.2-win-x64-Setup.exe)，或使用便携版的 `dist/MeshDesk.exe`。它是本机 WPF 程序，与旁边的 `mesh-daemon-windows-amd64.exe` 配套使用，依赖系统的 .NET Framework 4.8。Linux x64 使用 `dist/mesh-daemon-linux-amd64`。设备管理、MCP 和原有 REST/CLI 都连接本机服务。
+Windows x64 可[下载离线安装程序](https://github.com/fangyubao/lan-agent-mesh/releases/download/v0.4.0-preview.3/LAN-Agent-Mesh-0.4.0-preview.3-win-x64-Setup.exe)，或使用便携版的 `dist/MeshDesk.exe`。它是本机 WPF 程序，与旁边的 `mesh-daemon-windows-amd64.exe` 配套使用，依赖系统的 .NET Framework 4.8。Linux x64 使用 `dist/mesh-daemon-linux-amd64`。设备管理、MCP 和原有 REST/CLI 都连接本机服务。
 
 ![实测拓扑](topology.png)
 
 截图来自两个 Windows 测试节点和一台 Linux 主机，Agent 名称为测试身份。
+
+[按设备和聊天浏览共享文件夹](FILES.md)
 
 ## 1. 在第一台机器上创建节点
 

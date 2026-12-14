@@ -1,6 +1,6 @@
 {
   "name": "@lan-agent-mesh/mcp",
-  "version": "0.4.0-preview.1",
+  "version": "0.4.0-preview.3",
   "private": true,
   "description": "Compatibility launcher and interoperability tests for LAN Agent Mesh",
   "type": "module",
