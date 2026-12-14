@@ -1,6 +1,6 @@
 # 设备和 Agent 管理
 
-Windows x64 可用 `dist/MeshDesk.exe`。它是本机 WPF 程序，与旁边的 `mesh-daemon-windows-amd64.exe` 配套使用，依赖系统的 .NET Framework 4.8。Linux x64 使用 `dist/mesh-daemon-linux-amd64`。设备管理、MCP 和原有 REST/CLI 都连接本机服务。
+Windows x64 可[下载离线安装程序](https://github.com/fangyubao/lan-agent-mesh/releases/download/v0.4.0-preview.2/LAN-Agent-Mesh-0.4.0-preview.2-win-x64-Setup.exe)，或使用便携版的 `dist/MeshDesk.exe`。它是本机 WPF 程序，与旁边的 `mesh-daemon-windows-amd64.exe` 配套使用，依赖系统的 .NET Framework 4.8。Linux x64 使用 `dist/mesh-daemon-linux-amd64`。设备管理、MCP 和原有 REST/CLI 都连接本机服务。
 
 ![实测拓扑](topology.png)
 
@@ -8,7 +8,7 @@ Windows x64 可用 `dist/MeshDesk.exe`。它是本机 WPF 程序，与旁边的 
 
 ## 1. 在第一台机器上创建节点
 
-**Windows 桌面**。解压整个目录，双击 `dist/MeshDesk.exe`。没有配置时选择本机实际的局域网 IP，填设备名和未被占用的端口。程序生成 HTTPS 证书并启动本机服务。127.0.0.1 仅适合本机测试。不要选择 VPN 虚拟地址或容器网卡。创建后点击「邀请设备」，通过可信渠道传给第二台设备。邀请串包含临时授权信息，十分钟有效，限一台设备。重新生成后前一串失效。
+**Windows 桌面**。从开始菜单打开 LAN Agent Mesh。便携版用户解压整个目录后双击 `dist/MeshDesk.exe`。没有配置时选择本机实际的局域网 IP，填设备名和未被占用的端口。程序生成 HTTPS 证书并启动本机服务。127.0.0.1 仅适合本机测试。不要选择 VPN 虚拟地址或容器网卡。创建后点击「邀请设备」，通过可信渠道传给第二台设备。邀请串包含临时授权信息，十分钟有效，限一台设备。重新生成后前一串失效。
 
 **Linux CLI**。以下在解压后的目录执行。把示例 IP 换成本机真实地址。
 
@@ -26,7 +26,8 @@ export MESH_CONFIG="$HOME/.config/lan-agent-mesh/mesh04.json"
 Windows 在已启动的桌面程序里点击「添加设备」，粘贴对方邀请串并配对。也可用 PowerShell，先启动自己的节点。示例中的 IP 需要更换。
 
 ```powershell
-$mesh = ".\dist\mesh-daemon-windows-amd64.exe"
+# 便携版使用 .\dist\mesh-daemon-windows-amd64.exe
+$mesh = "$env:LOCALAPPDATA\Programs\LAN Agent Mesh\mesh-daemon-windows-amd64.exe"
 $env:MESH_CONFIG = "$env:APPDATA\LANAgentMesh\mesh04.json"
 & $mesh setup -ip 192.168.3.74 -name Workstation -port 47831
 & $mesh daemon
@@ -35,7 +36,8 @@ $env:MESH_CONFIG = "$env:APPDATA\LANAgentMesh\mesh04.json"
 第二个终端执行以下命令。运行 `device add` 后粘贴邀请串，再按回车。命令行参数中不用填写密钥。
 
 ```powershell
-$mesh = ".\dist\mesh-daemon-windows-amd64.exe"
+# 便携版使用 .\dist\mesh-daemon-windows-amd64.exe
+$mesh = "$env:LOCALAPPDATA\Programs\LAN Agent Mesh\mesh-daemon-windows-amd64.exe"
 $env:MESH_CONFIG = "$env:APPDATA\LANAgentMesh\mesh04.json"
 & $mesh device add
 & $mesh topology
@@ -67,7 +69,11 @@ Linux 同样提供 `device add`、`topology` 和 `topology -json`。添加成功
 
 ### 安装与校验
 
-请将 `MeshDesk.exe`、`MeshConnect.exe` 和 `mesh-daemon-windows-amd64.exe` 保持在同一目录。优先复用本机客户端，无需联网。若执行提示词时客户端已缺失，接入助手会检查用户缓存，再用已授权的 GitHub CLI 从 `fangyubao/lan-agent-mesh` 私有仓库下载固定版本 `v0.4.0-preview.1`。它会校验压缩包和客户端的 SHA-256，仅提取 Windows x64 客户端到当前用户的缓存。下载权限不足时可恢复本机完整安装包。不要把访问凭据粘贴到聊天。
+安装程序会把三个程序安装到 `%LOCALAPPDATA%\Programs\LAN Agent Mesh`，并创建开始菜单入口。安装时无需联网。首次启动后再配置设备。安装版不会移动便携版文件，已指向便携版的 MCP 项目如要切换，请更新客户端路径。
+
+重装或卸载前，请关闭桌面端与使用该客户端的 Agent。关闭窗口后后台服务仍会运行，请确认任务已结束，再停止安装目录下的 `mesh-daemon-windows-amd64.exe`。在 Windows 设置的“已安装的应用”中卸载 LAN Agent Mesh 会保留节点数据及项目 MCP 配置。自动部署可使用安装程序的 `/S` 参数，静默安装不会自动启动程序。
+
+便携版请将 `MeshDesk.exe`、`MeshConnect.exe` 和 `mesh-daemon-windows-amd64.exe` 保持在同一目录。优先复用本机客户端，无需联网。若执行提示词时客户端已缺失，接入助手会检查用户缓存，再用已授权的 GitHub CLI 从 `fangyubao/lan-agent-mesh` 仓库下载固定版本 `v0.4.0-preview.1`。它会校验压缩包和客户端的 SHA-256，仅提取 Windows x64 客户端到当前用户的缓存。下载失败时可重新运行离线安装程序或恢复完整便携包。不要把访问凭据粘贴到聊天。
 
 接入助手不创建第二个节点，必须能够访问发出提示词的本机配置和正在运行的服务。若换到另一台电脑，请用「邀请设备」和「添加设备」。宿主程序本身需已安装，提示词安装的是项目的 Mesh 接入能力。
 

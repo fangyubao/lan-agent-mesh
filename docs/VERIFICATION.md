@@ -1,5 +1,9 @@
 # 验证记录
 
+## Windows x64 安装程序
+
+使用 NSIS 3.13 将 Preview 2 的三个 Windows 程序封装为离线安装包。通过 `scripts/test-installer.ps1` 实测静默安装、程序哈希、开始菜单、卸载登记、模拟文件被占用、同版本原位重装、已安装客户端的 MCP 调用和心跳、卸载及快捷方式清理。未测试跨版本升级或手工点击安装向导。
+
 ## MeshDesk Preview 2 项目接入
 
 2026-12-14，Windows x64，配套服务版本 0.4.0-preview.1。测试使用临时节点和独立配置，未改用户真实项目与已有宿主设置。
@@ -14,10 +18,10 @@
 | 隔离的 Codex app-server 加载可信测试项目 | 发现 35 个工具，mesh_node_info 和 mesh_agents_list 核对通过 |
 | Claude Code、Cursor | 只验证项目 JSON 文件结构，未运行真实宿主 |
 | WorkBuddy | 验证通用配置返回值，未安装到真实宿主 |
-| 没有同目录客户端 | 已授权的 GitHub CLI 下载私有发布包，二次哈希校验后安装。第二次复用缓存 |
+| 没有同目录客户端 | 已授权的 GitHub CLI 下载发布包，二次哈希校验后安装。第二次复用缓存 |
 | Go 单元与集成测试、go vet | 通过 |
 
-可复现步骤为 `python scripts/test-connect.py`。测试下载时追加 `--download`，需要 GitHub CLI 有权读取私有仓库。测试运行的是同一份导出提示词的命令，未直接操作用户剪贴板，也未让大模型自行决定如何执行提示词。项目设置生效取决于宿主是否信任该项目及是否支持热重载。
+可复现步骤为 `python scripts/test-connect.py`。测试下载时追加 `--download`，需要可用的 GitHub CLI。测试运行的是同一份导出提示词的命令，未直接操作用户剪贴板，也未让大模型自行决定如何执行提示词。项目设置生效取决于宿主是否信任该项目及是否支持热重载。
 
 ## 配套服务 0.4.0-preview.1 与设备拓扑
 

@@ -3,6 +3,8 @@ import json, os, socket, subprocess, sys, tempfile, time, tomllib
 from pathlib import Path
 
 DIST = Path(__file__).resolve().parents[1] / "dist"
+if "--installed" in sys.argv:
+    DIST = Path(os.environ["LOCALAPPDATA"]) / "Programs" / "LAN Agent Mesh"
 CLI = DIST / "mesh-daemon-windows-amd64.exe"
 DESK = DIST / "MeshDesk.exe"
 HELPER = DIST / "MeshConnect.exe"

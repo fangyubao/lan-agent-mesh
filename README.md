@@ -1,10 +1,14 @@
 # LAN Agent Mesh · MeshDesk Preview 2
 
+**[下载 Windows x64 离线安装程序（6.8 MB）](https://github.com/fangyubao/lan-agent-mesh/releases/download/v0.4.0-preview.2/LAN-Agent-Mesh-0.4.0-preview.2-win-x64-Setup.exe)** · [便携 ZIP、Linux x64 和校验值](https://github.com/fangyubao/lan-agent-mesh/releases/tag/v0.4.0-preview.2)
+
+双击安装程序，从开始菜单打开 LAN Agent Mesh。无需解压、管理员权限或 Go 环境。需要 .NET Framework 4.8 或更高版本。此预览版尚未签名，Windows 可能提示未知发布者。
+
 **接入本机 Agent**。点击桌面端本机节点的「接入本机 Agent」，把自动复制的提示词发到目标项目聊天。已连接时直接验证，缺少客户端时按需安装。详见[项目接入流程](docs/NETWORK.md#把一段提示词发到目标项目)。
 
 本次更新为 Windows 桌面和项目接入助手，兼容随包附带的 0.4.0-preview.1 服务端和 MCP。
 
-**首次使用请看 [桌面端与 CLI 配对指南](docs/NETWORK.md)**。Windows 解压后打开 `dist/MeshDesk.exe`。Linux 使用 `setup`、`daemon`、`device invite`、`device add` 和 `topology`。两种入口管理同一个节点，支持多设备的 Agent 拓扑共享。请在首次直接运行传统 daemon 前选择桌面向导或 setup，以生成支持局域网配对的 HTTPS 配置。
+**首次使用请看 [桌面端与 CLI 配对指南](docs/NETWORK.md)**。Windows 便携版解压后打开 `dist/MeshDesk.exe`。Linux 使用 `setup`、`daemon`、`device invite`、`device add` 和 `topology`。两种入口管理同一个节点，支持多设备的 Agent 拓扑共享。请在首次直接运行传统 daemon 前选择桌面向导或 setup，以生成支持局域网配对的 HTTPS 配置。
 
 ![Windows 实测拓扑](docs/topology.png)
 
@@ -123,7 +127,9 @@ npm test
 
 验证使用 Go 1.24.4、Node.js 24 和 Python 3.13。竞态检查需要可用的 C 编译器。Linux 可用 `bash scripts/build-linux.sh`。TypeScript 仅用于兼容入口，Node.js SDK 用于独立互操作测试。
 
-Windows 编译桌面端和 MeshConnect 需要 Go 与 .NET Framework，运行 `.\scripts\build-desktop.ps1`。使用 Python 3.11+ 和 PowerShell 7 运行 `python scripts/test-connect.py` 测试项目接入。加 `--download` 可通过已授权的 GitHub CLI 实测私有发布包下载。运行 `python scripts/test-topology.py` 验证三节点配对。
+Windows 编译桌面端和 MeshConnect 需要 Go 与 .NET Framework，运行 `.\scripts\build-desktop.ps1`。使用 Python 3.11+ 和 PowerShell 7 运行 `python scripts/test-connect.py` 测试项目接入。加 `--download` 可通过已授权的 GitHub CLI 实测发布包下载。运行 `python scripts/test-topology.py` 验证三节点配对。
+
+构建 Windows x64 安装包时，先构建 Windows 服务和桌面端，再使用 NSIS 3.13 运行 `makensis /INPUTCHARSET UTF8 desktop\installer.nsi`。安装程序写入 `dist`。在未安装本软件的 Windows 测试账户中运行 `.\scripts\test-installer.ps1` 可验证静默安装、文件占用保护、原位重装、MCP 接入和卸载。
 
 构建好两个平台的服务、Windows 桌面端和 Node 入口后，提交源码并运行 `python scripts/package.py ../lan-agent-mesh.zip`。压缩包只包含当前提交的文件、指定的运行程序和自动生成的 SHA-256 清单。输出文件名必须尚未使用。
 
