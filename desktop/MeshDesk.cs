@@ -173,18 +173,53 @@ class Desk : Window {
   };
   w.ShowDialog();
  }
+ // Treat paths as data, even for profiles named with quotes or metacharacters.
+ static string Literal(string value){
+  if(value.IndexOfAny(new[]{'\r','\n','\0','\u2018','\u2019','\u201a','\u201b'})>=0)
+   throw new Exception("路径或节点 ID 中有不支持的字符，请换用普通引号或不带引号的名称。");
+  return "'"+value.Replace("'","''")+"'";
+ }
+ static string ConnectionPrompt(string node){
+  var helper=IOPath.Combine(folder,"MeshConnect.exe");
+  if(!File.Exists(helper))throw new Exception("缺少 MeshConnect.exe，请将新版压缩包完整解压到同一目录。");
+  return String.Join("\r\n",new[]{
+   "请将当前项目里的你接入本机 LAN Agent Mesh，直接完成安装、连接和验证。目标节点为 "+Literal(node)+"。只处理当前项目，不读取或输出令牌，不改其他项目。",
+   "",
+   "先检查当前宿主已有的 Mesh 工具和项目配置。如果已连接到目标节点，复用本项目的 Agent ID，直接验证，不重复安装。如果绑定的是别的节点，保留原配置并告知我冲突。",
+   "",
+   "未接入时，在本机 Windows 项目根目录用 PowerShell 执行下列命令。把 HOST 换成当前宿主的短名，例如 codex、claude、cursor 或 workbuddy。助手会复用已有程序，缺失时从私有仓库 fangyubao/lan-agent-mesh 获取并校验所需客户端。",
+   "",
+   "& "+Literal(helper)+" -config "+Literal(config)+" -node "+Literal(node)+" -client HOST -project .",
+   "",
+   "按返回的 binding 继续。created 或 unchanged 表示项目已有配置。merge_required 或 host_setup_required 时，请用返回的 mcpServers.lan_mesh 按宿主格式合并到本项目，保留已有条目和环境变量，不提交本地配置。若只能全局安装，先征求我的同意。",
+   "",
+   "加载或刷新 MCP，用 mesh_node_info 核对节点，再用 mesh_agents_list 确认本项目的 agent_id 在线。成功后只报告节点、Agent ID 和连接状态。若需重开会话、缺少执行权限或无法访问本机，请说明卡在哪一步，不要把写入配置当成已连接。"
+  });
+ }
  void Register(){
+  var prompt=ConnectionPrompt(graph.self);
   StackPanel p;
-  var w=Modal("接入本机 Agent","生成 stdio MCP 配置，合并到客户端的 mcpServers 设置后重新加载。每个客户端使用独立 ID，连接后每 40 秒上报一次。配置文件与令牌属于本机信任范围。",out p);
-  var id=Input("");var name=Input("");
-  Field(p,"Agent ID    例如  workbuddy",id);Field(p,"显示名称",name);
-  var output=Input("",true);output.IsReadOnly=true;
-  p.Children.Add(Btn("生成并复制 JSON",()=>{
-   if(!System.Text.RegularExpressions.Regex.IsMatch(id.Text,"^[A-Za-z0-9_-]{1,64}$"))throw new Exception("ID 只使用字母、数字、下划线和连字符。");
-   output.Text=json.Serialize(new {mcpServers=new {lan_mesh=new {command=exe,args=new[]{"mcp-flat"},env=new {MESH_CONFIG=config,MESH_AGENT_ID=id.Text,MESH_AGENT_NAME=name.Text.Trim()}}}});
-   Clipboard.SetText(output.Text);
-  },true));
-  p.Children.Add(Pad(output,0,14,0,0));w.ShowDialog();
+  var w=Modal("接入本机 Agent","",out p);
+  w.Width=Math.Min(650,SystemParameters.WorkArea.Width-30);
+  var status=(TextBlock)p.Children[1];
+  var output=Input(prompt,true);
+  output.IsReadOnly=true;output.Height=Math.Max(110,Math.Min(395,SystemParameters.WorkArea.Height-274));
+  output.VerticalContentAlignment=VerticalAlignment.Top;
+  output.Padding=new Thickness(13);output.Background=C(light);output.Foreground=C(ink);
+  output.FontSize=13;output.IsReadOnlyCaretVisible=true;
+  p.Children.Add(output);
+  Action copy=()=>{
+   try{
+    Clipboard.SetText(prompt);
+    status.Text="已复制提示词。粘贴到要接入的项目聊天里，发送即可。";
+    status.Foreground=C(green);
+   }catch(System.Runtime.InteropServices.ExternalException){
+    status.Text="剪贴板正忙，请点击下方按钮重试，或选中提示词按 Ctrl+C。";
+    status.Foreground=C(muted);output.Focus();output.SelectAll();
+   }
+  };
+  p.Children.Add(Pad(Btn("复制提示词",copy,true),0,16,0,0));
+  copy();w.ShowDialog();
  }
  static string Route(Device n){
   switch(n.route){case "local":return "本机";case "direct":return "已直连";case "peer_poll":return "已配对 · 轮询";case "indirect":return "间接可见";default:return "离线";}
@@ -296,7 +331,7 @@ class Desk : Window {
   DockTo(top,Pad(T("设备网络",14,"#BACFE8"),22,0,0,0),Dock.Left);
   var choose=Btn("节点配置",Profile);
   choose.ToolTip=config;DockTo(top,choose,Dock.Right);
-  DockTo(top,Pad(T("0.4.0    /    PREVIEW",11,"#9DB7D3",true),0,0,16,0),Dock.Right);
+  DockTo(top,Pad(T("0.4.0    /    PREVIEW 2",11,"#9DB7D3",true),0,0,16,0),Dock.Right);
   top.Children.Add(new Border());
   DockTo(shell,Box(top,"#112743",0),Dock.Top);
   var controls=new DockPanel{Margin=new Thickness(26,20,26,18)};
@@ -362,6 +397,14 @@ class Desk : Window {
  }
  [STAThread] public static int Main(string[] args){
   var app=new Application();var desk=new Desk();desk.Build();
+  if(args.Length==2&&args[0]=="--prompt"){
+   try{
+    var view=desk.json.Deserialize<Graph>(Cli("topology -json"));
+    using(var file=new FileStream(args[1],FileMode.CreateNew,FileAccess.Write))
+    using(var text=new StreamWriter(file,new UTF8Encoding(false)))text.Write(ConnectionPrompt(view.self));
+    return 0;
+   }catch{return 1;}
+  }
   if(args.Length==2&&args[0]=="--snapshot"){
    try{desk.Render(args[1]);return 0;}catch{return 1;}
   }

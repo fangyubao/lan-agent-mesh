@@ -1,4 +1,8 @@
-# LAN Agent Mesh 0.4.0-preview.1
+# LAN Agent Mesh · MeshDesk Preview 2
+
+**接入本机 Agent**。点击桌面端本机节点的「接入本机 Agent」，把自动复制的提示词发到目标项目聊天。已连接时直接验证，缺少客户端时按需安装。详见[项目接入流程](docs/NETWORK.md#把一段提示词发到目标项目)。
+
+本次更新为 Windows 桌面和项目接入助手，兼容随包附带的 0.4.0-preview.1 服务端和 MCP。
 
 **首次使用请看 [桌面端与 CLI 配对指南](docs/NETWORK.md)**。Windows 解压后打开 `dist/MeshDesk.exe`。Linux 使用 `setup`、`daemon`、`device invite`、`device add` 和 `topology`。两种入口管理同一个节点，支持多设备的 Agent 拓扑共享。请在首次直接运行传统 daemon 前选择桌面向导或 setup，以生成支持局域网配对的 HTTPS 配置。
 
@@ -119,6 +123,6 @@ npm test
 
 验证使用 Go 1.24.4、Node.js 24 和 Python 3.13。竞态检查需要可用的 C 编译器。Linux 可用 `bash scripts/build-linux.sh`。TypeScript 仅用于兼容入口，Node.js SDK 用于独立互操作测试。
 
-Windows 编译桌面端运行 `.\scripts\build-desktop.ps1`。运行 `python scripts/test-topology.py` 验证三节点配对。
+Windows 编译桌面端和 MeshConnect 需要 Go 与 .NET Framework，运行 `.\scripts\build-desktop.ps1`。使用 Python 3.11+ 和 PowerShell 7 运行 `python scripts/test-connect.py` 测试项目接入。加 `--download` 可通过已授权的 GitHub CLI 实测私有发布包下载。运行 `python scripts/test-topology.py` 验证三节点配对。
 
 [测试范围](docs/VERIFICATION-0.4.0-preview.1.md) · [安全边界](docs/SECURITY.md) · [许可证](LICENSE) · [第三方依赖](THIRD_PARTY_NOTICES.txt)

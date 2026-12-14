@@ -47,13 +47,29 @@ Linux 同样提供 `device add`、`topology` 和 `topology -json`。添加成功
 
 ## 3. 在一台设备接入三个 Agent
 
-三个宿主共用同一个 `MESH_CONFIG`。在桌面图中点击本机卡片，在右侧选择「接入本机 Agent」，每次生成一个独立 ID 的配置。把生成的 MCP 片段合并到对应客户端并重新加载。不要把本机令牌发给对方。下列是接入建议，示例宿主并未全部实测。
+### 把一段提示词发到目标项目
 
-| 本机身份 | 接法 | 如何上线 |
+1. 保持本机节点运行。在拓扑里单击本机，点击「接入本机 Agent」。桌面会自动复制一段提示词。若剪贴板被其他程序占用，可在预览中再次复制。无需事先填 ID 或选择模型。
+2. 将整段提示词发到**这台 Windows 电脑上需要联通的项目聊天**。目标 Agent 需要能够运行本机命令、配置项目 MCP。它先复用现有连接。若项目尚未接入，执行提示词内的 `MeshConnect.exe` 命令，将 HOST 换成实际宿主短名。
+3. 宿主加载 MCP 后，要求它调用 `mesh_node_info` 核对节点、`mesh_agents_list` 确认本项目的身份在线。桌面会在下次刷新时显示。只生成文件不会产生心跳。需要重新载入的客户端要在载入后才能通过验证。
+
+每个宿主复用本机服务。接入助手根据节点、项目绝对路径和宿主短名生成稳定 ID。同一项目、同一宿主的多个窗口会共用身份。不同项目使用不同身份。默认显示名包含宿主短名和项目文件夹名，配对网络能看到这个名称。提示词包含本机程序路径、配置路径和节点 ID，不含令牌和私钥。仅发送到可信的本机项目，切勿将本机 MCP 配置提交到共享仓库。
+
+| 目标 | 首次连接 | 重复接入 |
 |---|---|---|
-| codex | 参考 [Codex 配置](../examples/codex-config.example.toml)，将 `args` 设为 `["mcp-flat"]` | 在服务的 env 表里设置 `MESH_AGENT_ID` 为 `codex`，再填本机 `MESH_CONFIG` |
-| workbuddy | 在 [WorkBuddy 连接器](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Connector) 中添加自定义 MCP 服务 | 使用桌面生成的配置，确认客户端支持本地 stdio 并传递 env，设置 `MESH_AGENT_ID` 为 `workbuddy` |
-| doubao | 用 [火山方舟接口](https://docs.volcengine.com/docs/ark/text-generation?lang=zh) 和 [适配器模板](../examples/adapters/doubao-ark.json) | 将模板对象加入配置的 adapters 数组，填写已有模型 ID 或推理接入点，设置服务进程的 ARK_API_KEY 并重启。该接口可能收费，需已开通权限 |
+| Codex | 在项目下创建 `.codex/config.toml`，宿主需信任该项目 | 相同文件保留原样 |
+| Claude Code | 创建项目 `.mcp.json` | 已有配置由目标 Agent 合并 |
+| Cursor | 创建项目 `.cursor/mcp.json` | 已有配置由目标 Agent 合并 |
+| WorkBuddy 等 | 用输出的 `mcpServers.lan_mesh` 配置[自定义连接器](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Connector) | 由宿主管理，取决于其项目配置权限 |
+| 豆包模型 | 使用 [火山方舟接口](https://docs.volcengine.com/docs/ark/text-generation?lang=zh) 和 [适配器模板](../examples/adapters/doubao-ark.json) | 需要模型 API 权限，可能收费 |
+
+接入助手只创建缺失的配置。已有文件内容不同时返回 `merge_required`，由收到提示词的 Agent 保留现有内容并合并。通用宿主返回 `host_setup_required`。若缺少命令执行权限、仅能全局安装或宿主不支持 MCP，请以实际反馈为准。
+
+### 安装与校验
+
+请将 `MeshDesk.exe`、`MeshConnect.exe` 和 `mesh-daemon-windows-amd64.exe` 保持在同一目录。优先复用本机客户端，无需联网。若执行提示词时客户端已缺失，接入助手会检查用户缓存，再用已授权的 GitHub CLI 从 `fangyubao/lan-agent-mesh` 私有仓库下载固定版本 `v0.4.0-preview.1`。它会校验压缩包和客户端的 SHA-256，仅提取 Windows x64 客户端到当前用户的缓存。下载权限不足时可恢复本机完整安装包。不要把访问凭据粘贴到聊天。
+
+接入助手不创建第二个节点，必须能够访问发出提示词的本机配置和正在运行的服务。若换到另一台电脑，请用「邀请设备」和「添加设备」。宿主程序本身需已安装，提示词安装的是项目的 Mesh 接入能力。
 
 豆包模型接口是独立的执行端。个人豆包客户端已有聊天窗口不会自动出现在拓扑。若使用[豆包开放平台插件](https://open.doubao.com/document)，需单独适配其远程服务、鉴权与可达性要求。不要直接把 Mesh 共享管理令牌放到公网。
 
