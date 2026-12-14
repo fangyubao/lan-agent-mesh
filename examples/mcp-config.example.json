@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "lan-agent-mesh": {
+      "command": "D:/Tools/lan-agent-mesh/dist/mesh-daemon-windows-amd64.exe",
+      "args": ["mcp"]
+    }
+  }
+}

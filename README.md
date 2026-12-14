@@ -1,0 +1,124 @@
+# LAN Agent Mesh 0.4.0-preview.1
+
+**首次使用请看 [桌面端与 CLI 配对指南](docs/NETWORK.md)**。Windows 解压后打开 `dist/MeshDesk.exe`。Linux 使用 `setup`、`daemon`、`device invite`、`device add` 和 `topology`。两种入口管理同一个节点，支持多设备的 Agent 拓扑共享。请在首次直接运行传统 daemon 前选择桌面向导或 setup，以生成支持局域网配对的 HTTPS 配置。
+
+![Windows 实测拓扑](docs/topology.png)
+
+[本次实测结果](docs/VERIFICATION-0.4.0-preview.1.md) · [豆包模型适配器模板](examples/adapters/doubao-ark.json) · [旧版验证记录](docs/VERIFICATION-0.3.1.md)
+
+
+让不同电脑、不同运行环境中的 Agent 共享消息、任务和文件。每台设备运行一个 Go 服务，客户端通过 MCP、HTTP 或 CLI 接入。使用打包好的 Windows x64 或 Linux x64 程序不需要安装 Node.js、Go 或外部 SQLite 服务。
+
+## 可选的本机演示
+
+从本目录执行。演示需要 Python 3，使用临时配置、随机本地端口和独立数据目录，结束后自动停止测试进程。示例只回显文字，不会调用真实模型。
+
+```powershell
+python scripts/demo.py
+```
+
+看到 `PASS echo: agent connected` 表示注册、按能力派单、独立进程接单和回传已跑通。
+
+## 接入 Agent
+
+| 宿主提供的能力 | 入口 | 需要配置的内容 |
+|---|---|---|
+| 本地 MCP stdio | `mesh-daemon-windows-amd64.exe mcp` | 程序绝对路径和参数 |
+| 仅接受下划线工具名 | `mcp-flat` 或 `/mcp-flat` | 例如 `mesh_task_create` |
+| MCP Streamable HTTP | `http://127.0.0.1:47831/mcp` | Bearer 请求头 |
+| 普通 HTTP | `POST /v1/tools/mesh.task.create` | Bearer 请求头和 JSON |
+| 只能执行命令 | `call mesh.task.create -` | 通过标准输入传入 JSON |
+| 希望自动接单 | [HTTP 字段映射](examples/adapters/mapped-http.json) 或 [进程适配器](examples/adapters/echo.py) | 在本机配置可信适配器和任务来源 |
+
+### 传统的仅本机模式（已有节点不要重复启动）
+
+```powershell
+.\dist\mesh-daemon-windows-amd64.exe daemon
+```
+
+Linux x64 使用 `./dist/mesh-daemon-linux-amd64 daemon`。首次启动默认仅监听本机，Windows 配置在 `%APPDATA%\LANAgentMesh\config.json`，其他系统使用 `~/.config/lan-agent-mesh/config.json`。通过 `MESH_CONFIG` 指定其他路径时，让服务、命令行和 MCP 使用相同的环境设置。每个状态目录只运行一个服务。
+
+打开第二个终端验证连接。
+
+```powershell
+$mesh = ".\dist\mesh-daemon-windows-amd64.exe"
+& $mesh call mesh.node.info
+& $mesh tools
+& $mesh events
+```
+
+最后一条命令持续输出本地事件，可用 Ctrl+C 停止监听。服务进程应保持运行。
+
+### MCP 配置
+
+将 [通用 JSON 示例](examples/mcp-config.example.json) 或 [Codex TOML 示例](examples/codex-config.example.toml) 中的命令改成实际绝对路径。MCP 客户端启动 `mcp` 子进程。HTTP 客户端直接连接服务的 `/mcp`，使用 `Authorization: Bearer <local_api_token>`，不要使用节点配对令牌。原先的 Node 入口保留为转发程序，移动可执行文件后用 `MESH_BINARY` 指定其位置。
+
+### 给一个现有 HTTP Agent 自动派单
+
+假设目标服务在本机的 `/ask` 接口接收 `prompt`，返回 `{"data":{"answer":"..."}}`。将以下字段加入已有配置的顶层并重启服务。先确认地址、权限和响应格式。
+
+```json
+{
+  "adapters": [{
+    "id": "assistant",
+    "name": "Local assistant",
+    "capabilities": ["answer"],
+    "endpoint": "http://127.0.0.1:8070/ask",
+    "request_body": {"prompt": "$input", "request_id": "$task_id"},
+    "result_path": "data.answer",
+    "timeout_seconds": 120
+  }]
+}
+```
+
+只有整个值等于 `$input` 或 `$task_id` 时才替换。支持嵌套对象、数组和类似 `choices.0.message.content` 的响应路径。目标接口有 Bearer 认证时，把令牌存入本机环境变量并在适配器中指定 `token_env` 变量名。自定义异步协议或流式回复需要进程适配器做转换。
+
+```powershell
+$mesh = ".\dist\mesh-daemon-windows-amd64.exe"
+& $mesh call mesh.agents.list
+$job = '{"owner_agent_id":"planner","capability":"answer","input":"hello"}' | & $mesh call mesh.task.create - | ConvertFrom-Json
+@{agent_id="planner";task_id=$job.id} | ConvertTo-Json -Compress | & $mesh call mesh.task.status -
+```
+
+该示例将任务发给已配置的接口。无需外部服务时用上面的 Python 演示。单纯注册 MCP 工具不会唤醒已关闭的宿主应用。自动接单需要宿主允许调用的入口，或宿主持续运行领取循环。
+
+## 局域网和升级
+
+- 先停止旧服务，备份配置和整个状态目录。首次启动会把同目录下的 `state.json` 导入 `mesh.sqlite`，保留原 JSON。导入完成后只使用 SQLite。旧版无法读取之后产生的新记录。
+- 节点仍需手动配对。参考 [A 节点](examples/mesh.example.json) 和 [B 节点](examples/mesh-node-b.example.json) 设置唯一节点 ID、证书、地址、目录和双向配对密钥。客户端可用 `MESH_DAEMON_URL` 以及 `MESH_CA_FILE` 指定受信任的本地地址和 CA。跨设备使用 HTTPS，明文仅用于隔离测试。
+- 自动适配器默认只接本机任务。要让节点 B 的适配器接受 A 发出的任务，给 B 的适配器配置 `"owner_nodes":["node-a"]`。该列表会替换默认值。只授权可信来源。A 上的工具调用可显式指定 `target_node_id` 和 `target_agent_id`，或按 `capability` 自动匹配。
+- 完整接入协议见 [开发指南](docs/GATEWAY.md)。[工具目录](daemon/internal/gateway/tools.json) 包含全部工具名称、参数约束和 REST 路由。旧聊天及传输流程见 [会话](docs/CONVERSATION_LOOP.md) 和 [协议](docs/PROTOCOL.md)。
+
+## 两台机器只有一个方向能连通
+
+将两端都升级到 0.3.1，按上面的步骤配置 HTTPS 配对。假设 Windows 能访问 Linux，Linux 无法主动访问 Windows。Windows 会向 Linux 发起长轮询，Linux 收到轮询后可以将给 Windows 的请求交给它处理。双方仍需配置对方的节点 ID、HTTPS 地址和配对令牌。无需开放新端口。
+
+在 Linux 上调用 `mesh.peers.list`，找到 Windows 的 `request_route`。`peer_poll` 表示近期有可用的对端轮询，`direct` 表示当前使用直连。该字段只反映本机发送普通请求时的路径，不能判断文件传输是否可用。
+
+- Windows 可以保存任务。要让 Linux 自动接单，在 Linux 对应适配器的 `owner_nodes` 中加入 Windows 的节点 ID。保留 Linux 自己的 ID 可同时接受本机任务。
+- 会话创建、邀请和状态变更会并行通知各参与节点，通知阶段最多等 1.5 秒。返回了会话 ID 即表示已保存。查看 `invite_failures` 或 `replica_update_failures`，掉线的一端可在恢复后调用 `mesh.chat.list` 同步，避免重复创建。
+- 任务、会话、消息、上下文和 Agent 发现支持轮询。文件申请和下载仍由接收端直连来源端。这个例子里 Windows 可主动下载 Linux 已批准的文件。
+- 仅需直连时，在对应的 `peers` 条目中加入 `"disable_pull":true` 并重启。旧版本或明文 HTTP 继续使用直连。
+
+## 开发与测试
+
+```powershell
+cd daemon
+go test ./...
+go vet ./...
+go test -race ./...
+cd ..
+.\scripts\build-windows.ps1
+python scripts/smoke-three-nodes.py
+python scripts/demo.py
+cd mcp
+npm ci
+npm run build
+npm test
+```
+
+验证使用 Go 1.24.4、Node.js 24 和 Python 3.13。竞态检查需要可用的 C 编译器。Linux 可用 `bash scripts/build-linux.sh`。TypeScript 仅用于兼容入口，Node.js SDK 用于独立互操作测试。
+
+Windows 编译桌面端运行 `.\scripts\build-desktop.ps1`。运行 `python scripts/test-topology.py` 验证三节点配对。
+
+[测试范围](docs/VERIFICATION-0.4.0-preview.1.md) · [安全边界](docs/SECURITY.md) · [许可证](LICENSE) · [第三方依赖](THIRD_PARTY_NOTICES.txt)

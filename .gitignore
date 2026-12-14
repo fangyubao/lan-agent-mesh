@@ -1,0 +1,7 @@
+**/node_modules/
+**/dist/
+**/*.exe
+**/*.test
+**/coverage/
+.DS_Store
+Thumbs.db

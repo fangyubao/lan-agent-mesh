@@ -1,0 +1,21 @@
+{
+  "id": "doubao",
+  "name": "豆包 · 火山方舟",
+  "capabilities": [
+    "chat"
+  ],
+  "endpoint": "https://ark.cn-beijing.volces.com/api/v3/chat/completions",
+  "token_env": "ARK_API_KEY",
+  "request_body": {
+    "model": "REPLACE_WITH_MODEL_OR_ENDPOINT_ID",
+    "messages": [
+      {
+        "role": "user",
+        "content": "$input"
+      }
+    ],
+    "stream": false
+  },
+  "result_path": "choices.0.message.content",
+  "timeout_seconds": 180
+}

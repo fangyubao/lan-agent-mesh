@@ -1,0 +1,29 @@
+{
+  "node_id": "node-a-change-me",
+  "node_name": "PC-A-Backend",
+  "listen_addr": "0.0.0.0:47831",
+  "advertise_url": "https://192.168.1.10:47831",
+  "tls_cert_file": "C:\\LANAgentMesh\\certs\\node-a.crt",
+  "tls_key_file": "C:\\LANAgentMesh\\certs\\node-a.key",
+  "tls_ca_file": "C:\\LANAgentMesh\\certs\\lan-mesh-ca.crt",
+  "allow_insecure_peer_http": false,
+  "local_api_token": "REPLACE_WITH_THE_GENERATED_LOCAL_API_TOKEN",
+  "state_dir": "C:\\Users\\you\\AppData\\Local\\LANAgentMesh",
+  "peers": [
+    {
+      "node_id": "node-b-change-me",
+      "name": "PC-B-Frontend",
+      "base_url": "https://192.168.1.11:47831",
+      "token": "REPLACE_WITH_THE_SAME_RANDOM_PAIRWISE_SECRET_ON_BOTH_NODES"
+    }
+  ],
+  "shares": [
+    {
+      "name": "backend",
+      "path": "D:\\Projects\\backend",
+      "read": true,
+      "write": false,
+      "allow_send": true
+    }
+  ]
+}

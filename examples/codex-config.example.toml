@@ -1,0 +1,7 @@
+[mcp_servers.lan-agent-mesh]
+command = 'D:\Tools\lan-agent-mesh\dist\mesh-daemon-windows-amd64.exe'
+args = ["mcp"]
+
+# Only needed for a non-default daemon configuration
+# [mcp_servers.lan-agent-mesh.env]
+# MESH_CONFIG = 'D:\Tools\mesh-config.json'

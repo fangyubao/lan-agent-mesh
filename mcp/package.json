@@ -1,0 +1,21 @@
+{
+  "name": "@lan-agent-mesh/mcp",
+  "version": "0.4.0-preview.1",
+  "private": true,
+  "description": "Compatibility launcher and interoperability tests for LAN Agent Mesh",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "lan-agent-mesh-mcp": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "test": "node test/mesh.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3",
+    "@modelcontextprotocol/sdk": "^1.12.1"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "id": "echo",
+  "name": "Python echo",
+  "capabilities": ["echo"],
+  "command": "C:/Python313/python.exe",
+  "args": ["D:/Tools/lan-agent-mesh/examples/adapters/echo.py"],
+  "timeout_seconds": 20
+}

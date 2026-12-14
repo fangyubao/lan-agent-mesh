@@ -1,0 +1,1102 @@
+[
+  {
+    "name": "mesh.node.info",
+    "description": "Get this device's LAN Agent Mesh node identity and endpoint.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "method": "GET",
+    "path": "node"
+  },
+  {
+    "name": "mesh.peers.list",
+    "description": "List manually paired LAN Mesh peer nodes. Peer secrets are never returned.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "method": "GET",
+    "path": "peers"
+  },
+  {
+    "name": "mesh.agent.heartbeat",
+    "description": "Register or refresh this Agent's presence on the local Mesh node.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "runtime": {
+          "type": "string"
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "method": "POST",
+    "path": "agents/heartbeat"
+  },
+  {
+    "name": "mesh.agents.list",
+    "description": "List Agents currently registered on this Mesh node.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "method": "GET",
+    "path": "agents"
+  },
+  {
+    "name": "mesh.agents.discover",
+    "description": "Discover Agents on paired peer nodes. This queries configured peers; automatic mDNS discovery is not in the MVP.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "peer_id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "method": "GET",
+    "path": "agents/discover"
+  },
+  {
+    "name": "mesh.context.publish",
+    "description": "Publish an explicit project context record (summary, decision, task, constraint or note) locally and optionally to paired peers. This is structured Agent-authored context, not hidden model reasoning.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "peer_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "project_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "summary",
+            "decision",
+            "task",
+            "constraint",
+            "note",
+            "conversation_excerpt"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "project_id",
+        "agent_id",
+        "kind",
+        "content"
+      ],
+      "additionalProperties": false
+    },
+    "method": "POST",
+    "path": "context/publish"
+  },
+  {
+    "name": "mesh.context.search",
+    "description": "Search local project context and, when peer_ids are provided, query selected paired peers for relevant summaries, decisions, tasks and notes.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "project_id": {
+          "type": "string"
+        },
+        "query": {
+          "type": "string"
+        },
+        "peer_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+        }
+      },
+      "additionalProperties": false
+    },
+    "method": "GET",
+    "path": "context/search"
+  },
+  {
+    "name": "mesh.message.send",
+    "description": "Send a structured message to an Agent on a paired peer node. The message is queued; the receiving Agent reads it from mesh.message.inbox.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "peer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from_agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "to_agent_id": {
+          "type": "string"
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "default": "chat"
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "peer_id",
+        "from_agent_id",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "method": "POST",
+    "path": "messages/send"
+  },
+  {
+    "name": "mesh.message.broadcast",
+    "description": "Broadcast a structured message to multiple paired peer nodes. Each peer stores the message in its local Agent inbox.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "peer_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "from_agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "to_agent_id": {
+          "type": "string"
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "default": "chat"
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "peer_ids",
+        "from_agent_id",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "method": "POST",
+    "path": "messages/broadcast"
+  },
+  {
+    "name": "mesh.message.inbox",
+    "description": "Read queued messages addressed to an Agent. Poll this tool to receive cross-device messages in the MVP; acknowledge each handled message with mesh.message.ack.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+        }
+      },
+      "required": [
+        "agent_id"
+      ],
+      "additionalProperties": false
+    },
+    "method": "GET",
+    "path": "messages/inbox"
+  },
+  {
+    "name": "mesh.message.ack",
+    "description": "Acknowledge a message after the Agent has handled it so it is not returned again to that Agent.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "message_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "agent_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "message_id",
+        "agent_id"
+      ],
+      "additionalProperties": false
+    },
+    "method": "POST",
+    "path": "messages/{message_id}/ack"
+  },
+  {
+    "name": "mesh.chat.start",
+    "description": "Start a persistent multi-Agent conversation. The owner Agent should keep asking follow-up questions until the goal is solved or the user intervenes; do not stop after one reply.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "owner_agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "project_id": {
+          "type": "string"
+        },
+        "goal": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 16384
+        },
+        "participants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "node_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "agent_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string"
+              },
+              "runtime": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "node_id",
+              "agent_id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "owner_agent_id",
+        "goal"
+      ],
+      "additionalProperties": false
+    },
+    "method": "POST",
+    "path": "threads/start"
+  },
+  {
+    "name": "mesh.chat.list",
+    "description": "Refresh conversation metadata, recover missed invitations and list threads for this Agent. Check sync_failures for offline peers.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "agent_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "agent_id"
+      ],
+      "additionalProperties": false
+    },
+    "method": "GET",
+    "path": "threads"
+  },
+  {
+    "name": "mesh.chat.status",
+    "description": "Get the latest status and compact metadata for a persistent conversation thread.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "thread_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "agent_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "thread_id",
+        "agent_id"
+      ],
+      "additionalProperties": false
+    },
+    "method": "GET",
+    "path": "threads/{thread_id}"
+  },
+  {
+    "name": "mesh.chat.next",
+    "description": "Fetch new messages for this Agent in a persistent conversation. Use wait_ms to long-poll instead of repeatedly polling. After reading and processing messages, call mesh.chat.ack. The owner Agent should evaluate each reply and either ask a concise follow-up with mesh.chat.send or resolve the thread; continue until solved or user intervention.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "thread_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        },
+        "wait_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 25000
+        }
+      },
+      "required": [
+        "thread_id",
+        "agent_id"
+      ],
+      "additionalProperties": false
+    },
+    "method": "GET",
+    "path": "threads/{thread_id}/next"
+  },
+  {
+    "name": "mesh.chat.history",
+    "description": "Read a bounded segment of the full conversation transcript. Use only when the compact summary and incremental messages are insufficient; prefer after_sequence to avoid loading old turns repeatedly.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "thread_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "after_sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        }
+      },
+      "required": [
+        "thread_id",
+        "agent_id"
+      ],
+      "additionalProperties": false
+    },
+    "method": "GET",
+    "path": "threads/{thread_id}/history"
+  },
+  {
+    "name": "mesh.chat.send",
+    "description": "Append a message or follow-up to an existing persistent conversation. Messages are stored durably and delivered to all participants through their local Mesh nodes.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "thread_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "from_agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Reuse this ID when retrying the same turn."
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "message",
+            "user_intervention",
+            "summary"
+          ]
+        }
+      },
+      "required": [
+        "thread_id",
+        "from_agent_id",
+        "body"
+      ],
+      "additionalProperties": false
+    },
+    "method": "POST",
+    "path": "threads/{thread_id}/messages"
+  },
+  {
+    "name": "mesh.chat.ack",
+    "description": "Acknowledge next_sequence from mesh.chat.next after processing that page. Never use thread.last_sequence. Do not ACK before processing.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "thread_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "thread_id",
+        "agent_id",
+        "sequence"
+      ],
+      "additionalProperties": false
+    },
+    "method": "POST",
+    "path": "threads/{thread_id}/ack"
+  },
+  {
+    "name": "mesh.chat.control",
+    "description": "Control a persistent conversation. Owner Agent can pause, resume, resolve, cancel or update the compact summary. Any participant can post a user intervention. Resolve only after the goal is genuinely satisfied.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "thread_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "pause",
+            "resume",
+            "resolve",
+            "cancel",
+            "intervene",
+            "summarize"
+          ]
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 65536
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 16384
+        }
+      },
+      "required": [
+        "thread_id",
+        "agent_id",
+        "action"
+      ],
+      "additionalProperties": false
+    },
+    "method": "POST",
+    "path": "threads/{thread_id}/control"
+  },
+  {
+    "name": "mesh.chat.invite",
+    "description": "Invite another Agent into an active persistent conversation. Default history mode is summary when a compact summary exists, otherwise full transcript. The owner controls invitations.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "thread_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner_agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "participant": {
+          "type": "object",
+          "properties": {
+            "node_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "agent_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "name": {
+              "type": "string"
+            },
+            "runtime": {
+              "type": "string"
+            },
+            "role": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "node_id",
+            "agent_id"
+          ],
+          "additionalProperties": false
+        },
+        "history_mode": {
+          "type": "string",
+          "enum": [
+            "summary",
+            "full"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 16384
+        }
+      },
+      "required": [
+        "thread_id",
+        "owner_agent_id",
+        "participant"
+      ],
+      "additionalProperties": false
+    },
+    "method": "POST",
+    "path": "threads/{thread_id}/invite"
+  },
+  {
+    "name": "mesh.fs.shares",
+    "description": "List local shared-directory aliases and their read/write/export permissions. Physical paths are not exposed.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "method": "GET",
+    "path": "fs/shares"
+  },
+  {
+    "name": "mesh.fs.list",
+    "description": "List entries in a locally shared directory. Remote directory access must use an Agent-approved transfer request.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "share": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "default": ""
+        }
+      },
+      "required": [
+        "share"
+      ],
+      "additionalProperties": false
+    },
+    "method": "GET",
+    "path": "fs/list"
+  },
+  {
+    "name": "mesh.fs.read",
+    "description": "Read a small local shared text file (maximum 1 MiB). Use an approved transfer for larger or remote files.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "share": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "share",
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "method": "GET",
+    "path": "fs/read"
+  },
+  {
+    "name": "mesh.transfer.request",
+    "description": "Request a file or directory from a paired peer as part of a persistent conversation. The requester and source Agent must both be participants in the supplied thread, and the source Agent must explicitly approve before any bytes are transferred. Destination must be a writable local share and must not already exist.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "peer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "thread_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requester_agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_share": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "destination_share": {
+          "type": "string",
+          "minLength": 1
+        },
+        "destination_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "peer_id",
+        "thread_id",
+        "requester_agent_id",
+        "target_agent_id",
+        "source_share",
+        "source_path",
+        "destination_share",
+        "destination_path",
+        "purpose"
+      ],
+      "additionalProperties": false
+    },
+    "method": "POST",
+    "path": "transfers/request",
+    "query": [
+      "peer_id"
+    ]
+  },
+  {
+    "name": "mesh.transfer.inbox",
+    "description": "List inbound file-transfer requests awaiting this node's designated source Agent approval.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "agent_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "agent_id"
+      ],
+      "additionalProperties": false
+    },
+    "method": "GET",
+    "path": "transfers/inbox"
+  },
+  {
+    "name": "mesh.transfer.approve",
+    "description": "Approve an inbound transfer as the designated source Agent in the associated active Thread. The daemon snapshots the selected file/directory; only that immutable snapshot can be downloaded.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "transfer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "agent_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "transfer_id",
+        "agent_id"
+      ],
+      "additionalProperties": false
+    },
+    "method": "POST",
+    "path": "transfers/{transfer_id}/decision",
+    "fixed": {
+      "decision": "approve"
+    }
+  },
+  {
+    "name": "mesh.transfer.deny",
+    "description": "Deny an inbound transfer request as the designated source Agent.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "transfer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "transfer_id",
+        "agent_id"
+      ],
+      "additionalProperties": false
+    },
+    "method": "POST",
+    "path": "transfers/{transfer_id}/decision",
+    "fixed": {
+      "decision": "deny"
+    }
+  },
+  {
+    "name": "mesh.transfer.status",
+    "description": "Check whether the remote source Agent approved or denied an outbound transfer request.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "transfer_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "transfer_id"
+      ],
+      "additionalProperties": false
+    },
+    "method": "GET",
+    "path": "transfers/{transfer_id}/status"
+  },
+  {
+    "name": "mesh.transfer.download",
+    "description": "Download an approved immutable snapshot directly from the peer into the configured local destination share. The daemon verifies SHA-256 and refuses to overwrite existing paths.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "transfer_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "transfer_id"
+      ],
+      "additionalProperties": false
+    },
+    "method": "POST",
+    "path": "transfers/{transfer_id}/download"
+  },
+  {
+    "name": "mesh.task.create",
+    "description": "Queue work at this owner. Choose a target_agent_id (optionally target_node_id) or a capability for automatic routing. Reuse request_id on retry.",
+    "inputSchema": {
+      "properties": {
+        "owner_agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "input": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_node_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "capability": {
+          "type": "string",
+          "minLength": 1
+        },
+        "request_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "type": "object",
+      "required": [
+        "owner_agent_id",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    "method": "POST",
+    "path": "tasks"
+  },
+  {
+    "name": "mesh.task.list",
+    "description": "List visible tasks. Workers should select assigned=true and state=queued. Use owner_node_id to query another paired node.",
+    "inputSchema": {
+      "properties": {
+        "agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner_node_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "type": "string",
+          "minLength": 1
+        },
+        "assigned": {
+          "type": "boolean"
+        }
+      },
+      "type": "object",
+      "required": [
+        "agent_id"
+      ],
+      "additionalProperties": false
+    },
+    "method": "GET",
+    "path": "tasks",
+    "query": [
+      "owner_node_id"
+    ]
+  },
+  {
+    "name": "mesh.task.status",
+    "description": "Read task status, progress and result from its owner.",
+    "inputSchema": {
+      "properties": {
+        "agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner_node_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "type": "object",
+      "required": [
+        "agent_id",
+        "task_id"
+      ],
+      "additionalProperties": false
+    },
+    "method": "GET",
+    "path": "tasks/{task_id}",
+    "query": [
+      "owner_node_id"
+    ]
+  },
+  {
+    "name": "mesh.task.claim",
+    "description": "Claim assigned work for 120 seconds. Keep the returned attempt number.",
+    "inputSchema": {
+      "properties": {
+        "agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "owner_node_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "type": "object",
+      "required": [
+        "agent_id",
+        "task_id"
+      ],
+      "additionalProperties": false
+    },
+    "method": "POST",
+    "path": "tasks/{task_id}/claim",
+    "query": [
+      "owner_node_id"
+    ]
+  },
+  {
+    "name": "mesh.task.update",
+    "description": "Renew a running lease, report progress or deliver the final result to the owner.",
+    "inputSchema": {
+      "properties": {
+        "agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "state": {
+          "type": "string",
+          "minLength": 1,
+          "enum": [
+            "running",
+            "completed",
+            "failed"
+          ]
+        },
+        "owner_node_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "progress": {
+          "type": "string",
+          "minLength": 1
+        },
+        "result": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "type": "object",
+      "required": [
+        "agent_id",
+        "task_id",
+        "attempt",
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "method": "POST",
+    "path": "tasks/{task_id}/update",
+    "query": [
+      "owner_node_id"
+    ]
+  },
+  {
+    "name": "mesh.task.cancel",
+    "description": "Cancel queued or running work as the requester.",
+    "inputSchema": {
+      "properties": {
+        "agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "type": "object",
+      "required": [
+        "agent_id",
+        "task_id"
+      ],
+      "additionalProperties": false
+    },
+    "method": "POST",
+    "path": "tasks/{task_id}/cancel",
+    "query": [
+      "owner_node_id"
+    ]
+  }
+]

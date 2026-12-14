@@ -1,0 +1,12 @@
+{
+  "id": "assistant",
+  "name": "Existing HTTP Agent",
+  "capabilities": ["answer"],
+  "endpoint": "http://127.0.0.1:8070/ask",
+  "request_body": {
+    "prompt": "$input",
+    "request_id": "$task_id"
+  },
+  "result_path": "data.answer",
+  "timeout_seconds": 120
+}
