@@ -8,7 +8,7 @@
 
 ![Windows 实测拓扑](docs/topology.png)
 
-[本次实测结果](docs/VERIFICATION-0.4.0-preview.1.md) · [豆包模型适配器模板](examples/adapters/doubao-ark.json) · [旧版验证记录](docs/VERIFICATION-0.3.1.md)
+[本次实测结果](docs/VERIFICATION.md) · [豆包模型适配器模板](examples/adapters/doubao-ark.json)
 
 
 让不同电脑、不同运行环境中的 Agent 共享消息、任务和文件。每台设备运行一个 Go 服务，客户端通过 MCP、HTTP 或 CLI 接入。使用打包好的 Windows x64 或 Linux x64 程序不需要安装 Node.js、Go 或外部 SQLite 服务。
@@ -95,7 +95,7 @@ $job = '{"owner_agent_id":"planner","capability":"answer","input":"hello"}' | & 
 
 ## 两台机器只有一个方向能连通
 
-将两端都升级到 0.3.1，按上面的步骤配置 HTTPS 配对。假设 Windows 能访问 Linux，Linux 无法主动访问 Windows。Windows 会向 Linux 发起长轮询，Linux 收到轮询后可以将给 Windows 的请求交给它处理。双方仍需配置对方的节点 ID、HTTPS 地址和配对令牌。无需开放新端口。
+使用支持长轮询的版本（两端均需 0.3.1 或更高版本），按上面的步骤配置 HTTPS 配对。假设 Windows 能访问 Linux，Linux 无法主动访问 Windows。Windows 会向 Linux 发起长轮询，Linux 收到轮询后可以将给 Windows 的请求交给它处理。双方仍需配置对方的节点 ID、HTTPS 地址和配对令牌。无需开放新端口。
 
 在 Linux 上调用 `mesh.peers.list`，找到 Windows 的 `request_route`。`peer_poll` 表示近期有可用的对端轮询，`direct` 表示当前使用直连。该字段只反映本机发送普通请求时的路径，不能判断文件传输是否可用。
 
@@ -125,4 +125,6 @@ npm test
 
 Windows 编译桌面端和 MeshConnect 需要 Go 与 .NET Framework，运行 `.\scripts\build-desktop.ps1`。使用 Python 3.11+ 和 PowerShell 7 运行 `python scripts/test-connect.py` 测试项目接入。加 `--download` 可通过已授权的 GitHub CLI 实测私有发布包下载。运行 `python scripts/test-topology.py` 验证三节点配对。
 
-[测试范围](docs/VERIFICATION-0.4.0-preview.1.md) · [安全边界](docs/SECURITY.md) · [许可证](LICENSE) · [第三方依赖](THIRD_PARTY_NOTICES.txt)
+构建好两个平台的服务、Windows 桌面端和 Node 入口后，提交源码并运行 `python scripts/package.py ../lan-agent-mesh.zip`。压缩包只包含当前提交的文件、指定的运行程序和自动生成的 SHA-256 清单。输出文件名必须尚未使用。
+
+[测试范围](docs/VERIFICATION.md) · [安全边界](docs/SECURITY.md) · [许可证](LICENSE) · [第三方依赖](THIRD_PARTY_NOTICES.txt)
