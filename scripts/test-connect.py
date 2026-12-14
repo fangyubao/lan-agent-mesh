@@ -114,7 +114,7 @@ def check(root):
                     "-config",config], env={**env,"LOCALAPPDATA":str(other)}, cwd=other,timeout=145))
             assert fetch()["runtime_source"] == "downloaded"
             assert fetch()["runtime_source"] == "cached"
-            print("PASS verified private GitHub download and subsequent offline reuse")
+            print("PASS verified GitHub release download and subsequent offline reuse")
     finally:
         server.terminate()
         server.wait(timeout=8)

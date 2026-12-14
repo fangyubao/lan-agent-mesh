@@ -4,6 +4,7 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"io"
 	"log"
 	"net/http"
 	"os"
@@ -33,6 +34,7 @@ func main() {
 	defaultConfig := defaultConfigPath()
 	configPath := flag.String("config", defaultConfig, "path to mesh config JSON")
 	printToken := flag.Bool("print-local-token", false, "print the local MCP API token and exit")
+	desktop := flag.Bool("desktop", false, "stop when the owning desktop closes its input pipe")
 	showVersion := flag.Bool("version", false, "print version")
 	flag.Parse()
 	if *showVersion {
@@ -59,23 +61,46 @@ func main() {
 	}
 	log.Printf("LAN Agent Mesh %s starting: node=%s name=%q listen=%s", version, cfg.NodeID, cfg.NodeName, cfg.ListenAddr)
 	log.Printf("Configured peers: %d | shared directories: %d", len(cfg.Peers), len(cfg.Shares))
-	go svc.RunMaintenance(context.Background())
-	svc.RunAdapters(context.Background())
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go svc.RunMaintenance(ctx)
+	svc.RunAdapters(ctx)
 	httpServer := &http.Server{
 		Addr: cfg.ListenAddr, Handler: svc.Handler(),
 		ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout:       120 * time.Second,
 		MaxHeaderBytes:    1 << 20,
 	}
-	if cfg.TLSCertFile != "" && cfg.TLSKeyFile != "" {
-		log.Printf("TLS enabled for peer and local API traffic")
-		log.Fatal(httpServer.ListenAndServeTLS(cfg.TLSCertFile, cfg.TLSKeyFile))
-	}
-	if len(cfg.Peers) > 0 && !cfg.AllowInsecurePeerHTTP {
+	secure := cfg.TLSCertFile != "" && cfg.TLSKeyFile != ""
+	if !secure && len(cfg.Peers) > 0 && !cfg.AllowInsecurePeerHTTP {
 		log.Fatal("refusing to start with configured peers but no TLS; configure tls_cert_file/tls_key_file or explicitly enable allow_insecure_peer_http for isolated development")
 	}
-	log.Printf("WARNING: HTTP mode is unencrypted; use only for local development or explicitly isolated test LANs")
-	log.Fatal(httpServer.ListenAndServe())
+	// MeshDesk holds the write end for the lifetime of its main window. A broken
+	// pipe also shuts down a desktop-owned daemon if the UI crashes.
+	stopped := make(chan struct{})
+	if *desktop {
+		go func() {
+			_, _ = io.Copy(io.Discard, os.Stdin)
+			cancel()
+			grace, stop := context.WithTimeout(context.Background(), 3*time.Second)
+			defer stop()
+			if err := httpServer.Shutdown(grace); err != nil {
+				_ = httpServer.Close()
+			}
+			close(stopped)
+		}()
+	}
+	if secure {
+		log.Printf("TLS enabled for peer and local API traffic")
+		err = httpServer.ListenAndServeTLS(cfg.TLSCertFile, cfg.TLSKeyFile)
+	} else {
+		log.Printf("WARNING: HTTP mode is unencrypted; use only for local development or explicitly isolated test LANs")
+		err = httpServer.ListenAndServe()
+	}
+	if !*desktop || err != http.ErrServerClosed {
+		log.Fatal(err)
+	}
+	<-stopped
 }
 
 func defaultConfigPath() string {

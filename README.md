@@ -1,14 +1,16 @@
-# LAN Agent Mesh · MeshDesk Preview 3
+# LAN Agent Mesh · MeshDesk 0.4.0
 
-**[下载 Windows x64 离线安装程序（6.9 MB）](https://github.com/fangyubao/lan-agent-mesh/releases/download/v0.4.0-preview.3/LAN-Agent-Mesh-0.4.0-preview.3-win-x64-Setup.exe)** · [便携 ZIP、Linux x64 和校验值](https://github.com/fangyubao/lan-agent-mesh/releases/tag/v0.4.0-preview.3)
+**[下载 Windows x64 离线安装程序（8.7 MB）](https://github.com/fangyubao/lan-agent-mesh/releases/download/v0.4.0/LAN-Agent-Mesh-0.4.0-win-x64-Setup.exe)** · [便携 ZIP、Linux x64 和校验值](https://github.com/fangyubao/lan-agent-mesh/releases/tag/v0.4.0)
 
-双击安装程序，从开始菜单打开 LAN Agent Mesh。无需解压、管理员权限或 Go 环境。需要 .NET Framework 4.8 或更高版本。此预览版尚未签名，Windows 可能提示未知发布者。
+双击安装程序，从开始菜单打开 LAN Agent Mesh。无需解压、管理员权限或 Go 环境。需要 .NET Framework 4.8 或更高版本。安装程序尚未签名，Windows 可能提示未知发布者。
 
 **接入本机 Agent**。点击桌面端本机节点的「接入本机 Agent」，把自动复制的提示词发到目标项目聊天。已连接时直接验证，缺少客户端时按需安装。详见[项目接入流程](docs/NETWORK.md#把一段提示词发到目标项目)。
 
 **[文件浏览器](docs/FILES.md)**。单击拓扑节点，选择「设备文件」或依次选择本机 Agent 和 Mesh 聊天。选中本机后点击「共享文件夹」指定授权设备，切换到对方节点可查看对方授权给本机的文件夹。支持只读预览 256 KiB 以内的 UTF-8 文本。
 
-跨设备浏览需要两端升级到 Preview 3。升级前请先完成当前任务、退出桌面和 Agent 客户端，并停止旧版后台服务。关闭桌面窗口时后台服务仍可能在运行。
+**窗口和服务**。点击右上角 × 将窗口最小化到任务栏，节点保持在线。点击「彻底退出」会关闭当前窗口，停止它启动的服务。顶部显示「独立服务」时，服务由其他进程启动，会继续运行。多个节点窗口各自独立。Agent 宿主启动的 stdio 客户端由宿主管理。
+
+**升级旧版**。请先完成当前任务、退出旧桌面与 Agent 客户端，并停止旧版后台服务。旧版点 × 后可能留下服务。升级后从开始菜单打开 LAN Agent Mesh。跨设备浏览请将两端升级到 0.4.0。
 
 ![文件浏览器](docs/files.png)
 
@@ -131,7 +133,7 @@ npm test
 
 验证使用 Go 1.24.4、Node.js 24 和 Python 3.13。竞态检查需要可用的 C 编译器。Linux 可用 `bash scripts/build-linux.sh`。TypeScript 仅用于兼容入口，Node.js SDK 用于独立互操作测试。
 
-Windows 编译桌面端和 MeshConnect 需要 Go 与 .NET Framework，运行 `.\scripts\build-desktop.ps1`。使用 Python 3.11+ 和 PowerShell 7 运行 `python scripts/test-connect.py` 测试项目接入。加 `--download` 可通过已授权的 GitHub CLI 实测发布包下载。运行 `python scripts/test-topology.py` 验证三节点配对。
+Windows 编译桌面端和 MeshConnect 需要 Go 与 .NET Framework，先运行 `.\scripts\build-windows.ps1` 生成客户端，再运行 `.\scripts\build-desktop.ps1`。使用 Python 3.11+ 和 PowerShell 7 运行 `python scripts/test-connect.py` 测试项目接入。正式版发布后，使用相同的打包程序加 `--download` 实测客户端自动下载和哈希校验。运行 `python scripts/test-window.py` 实测窗口最小化和退出。运行 `python scripts/test-topology.py` 验证三节点配对。
 
 构建 Windows x64 安装包时，先构建 Windows 服务和桌面端，再使用 NSIS 3.13 运行 `makensis /INPUTCHARSET UTF8 desktop\installer.nsi`。安装程序写入 `dist`。在未安装本软件的 Windows 测试账户中运行 `.\scripts\test-installer.ps1` 可验证静默安装、文件占用保护、原位重装、MCP 接入和卸载。
 

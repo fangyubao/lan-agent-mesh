@@ -16,6 +16,11 @@ using System.Windows.Threading;
 using System.Windows.Input;
 using IOPath=System.IO.Path;
 
+[assembly: System.Reflection.AssemblyTitle("LAN Agent Mesh")]
+[assembly: System.Reflection.AssemblyProduct("LAN Agent Mesh")]
+[assembly: System.Reflection.AssemblyVersion("0.4.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("0.4.0.0")]
+
 public class Agent {
  public string id,name,runtime;
  public bool online;
@@ -41,7 +46,33 @@ partial class Desk : Window {
  const string ink="#172942",muted="#62748A",blue="#175EDD",green="#008563",white="#FFFFFF",line="#DCE4ED",light="#F5F8FC";
  Graph graph;
  string selected,previous;
- bool busy;
+ bool busy,exiting;
+ Process ownedDaemon;
+ TextBlock lifetime;
+ void ExitNow(){
+  exiting=true;
+  Close();
+ }
+ protected override void OnClosing(System.ComponentModel.CancelEventArgs e){
+  base.OnClosing(e);
+  if(!exiting){
+   e.Cancel=true;
+   WindowState=WindowState.Minimized;
+  }
+ }
+ protected override void OnClosed(EventArgs e){
+  exiting=true;
+  ticker.Stop();
+  navigation++;chatLoad++;
+  if(ownedDaemon!=null){
+   try{
+    ownedDaemon.StandardInput.Close();
+    if(!ownedDaemon.WaitForExit(5000))ownedDaemon.Kill();
+   }catch(InvalidOperationException){}catch(IOException){}
+   finally{ownedDaemon.Dispose();ownedDaemon=null;}
+  }
+  base.OnClosed(e);
+ }
  Canvas board=new Canvas();
  StackPanel inspect=new StackPanel();
  TextBlock summary,stamp;
@@ -113,7 +144,7 @@ partial class Desk : Window {
  }
  void Profile(){
   StackPanel panel;
-  var modal=Modal("节点配置","当前配置    "+config+"\n切换会在新窗口打开。服务在后台运行，创建其他节点时请使用不同端口。",out panel);
+  var modal=Modal("节点配置","当前配置    "+config+"\n切换会在新窗口打开。点击 × 最小化，彻底退出会停止此窗口启动的服务。新节点请使用不同端口。",out panel);
   Action<string> open=file=>{
     var ps=new ProcessStartInfo(System.Reflection.Assembly.GetExecutingAssembly().Location){UseShellExecute=false};
     ps.EnvironmentVariables["MESH_CONFIG"]=file;
@@ -187,7 +218,7 @@ partial class Desk : Window {
    "",
    "先检查当前宿主已有的 Mesh 工具和项目配置。如果已连接到目标节点，复用本项目的 Agent ID，直接验证，不重复安装。如果绑定的是别的节点，保留原配置并告知我冲突。",
    "",
-   "未接入时，在本机 Windows 项目根目录用 PowerShell 执行下列命令。把 HOST 换成当前宿主的短名，例如 codex、claude、cursor 或 workbuddy。助手会复用已有程序，缺失时从私有仓库 fangyubao/lan-agent-mesh 获取并校验所需客户端。",
+   "未接入时，在本机 Windows 项目根目录用 PowerShell 执行下列命令。把 HOST 换成当前宿主的短名，例如 codex、claude、cursor 或 workbuddy。助手会复用已有程序，缺失时从 GitHub 正式版 fangyubao/lan-agent-mesh 获取并校验所需客户端。",
    "",
    "& "+Literal(helper)+" -config "+Literal(config)+" -node "+Literal(node)+" -client HOST -project .",
    "",
@@ -323,16 +354,24 @@ partial class Desk : Window {
   if(here.node_id==graph.self)inspect.Children.Add(Pad(Btn("接入本机 Agent",Register,true),0,10,0,0));
  }
  void Build(){
+  ShowInTaskbar=true;
+  using(var resource=typeof(Desk).Assembly.GetManifestResourceStream("MeshDesk.ico")){
+   Icon=BitmapFrame.Create(resource,BitmapCreateOptions.None,BitmapCacheOption.OnLoad);
+  }
   Title="LAN Agent Mesh    /    设备与 Agent";Width=1240;Height=760;MinWidth=950;MinHeight=620;WindowStartupLocation=WindowStartupLocation.CenterScreen;
   FontFamily=new FontFamily("Microsoft YaHei UI");Background=C(light);shell.Background=C(light);Content=shell;
   var top=new DockPanel{Margin=new Thickness(26,15,26,15)};
-  DockTo(top,Pad(Glyph("\uE968",26,"#83CBFF"),0,0,12,0),Dock.Left);
+  DockTo(top,Pad(new Image{Source=Icon,Width=34,Height=34},0,0,12,0),Dock.Left);
   DockTo(top,T("LAN Agent Mesh",20,white,true),Dock.Left);
   DockTo(top,Pad(Btn("网络拓扑",BackToMap),24,0,0,0),Dock.Left);
   DockTo(top,Pad(Btn("文件浏览器",()=>OpenFiles(selected)),8,0,0,0),Dock.Left);
+  var quit=Btn("彻底退出",ExitNow);
+  quit.ToolTip="退出本窗口并停止由它启动的服务，独立运行的服务不受影响";
+  DockTo(top,Pad(quit,9,0,0,0),Dock.Right);
   var choose=Btn("节点配置",Profile);
   choose.ToolTip=config;DockTo(top,choose,Dock.Right);
-  DockTo(top,Pad(T("0.4.0    /    PREVIEW 3",11,"#9DB7D3",true),0,0,16,0),Dock.Right);
+  lifetime=T("0.4.0    ·    × 最小化",12,"#C0D8F4",true);
+  DockTo(top,Pad(lifetime,8,0,16,0),Dock.Right);
   top.Children.Add(new Border());
   DockTo(shell,Box(top,"#112743",0),Dock.Top);
   var controls=new DockPanel{Margin=new Thickness(26,20,26,18)};
@@ -378,20 +417,28 @@ partial class Desk : Window {
  async void Launch(){
   try{
    if(!File.Exists(exe))throw new Exception("请把 MeshDesk.exe 与 mesh-daemon-windows-amd64.exe 放在同一目录。");
-   if(!File.Exists(config)&&!Setup()){Close();return;}
+   if(!File.Exists(config)&&!Setup()){ExitNow();return;}
    bool live=false;
    try{await Task.Run(()=>Cli("topology -json"));live=true;}catch{}
+   if(exiting)return;
+   if(live)lifetime.Text="独立服务    ·    × 最小化";
    if(!live){
-    var proc=Process.Start(Command("daemon"));stamp.Text="正在启动本机服务…";
+    var start=Command("daemon -desktop");
+    start.RedirectStandardInput=true;
+    var proc=ownedDaemon=Process.Start(start);
+    lifetime.Text="随窗口退出    ·    × 最小化";
+    stamp.Text="正在启动本机服务…";
     for(int k=0;k<35;k++){
-     await Task.Delay(300);
+     await Task.Delay(300);if(exiting)return;
      if(proc.HasExited)break;
      try{await Task.Run(()=>Cli("topology -json"));live=true;break;}catch{}
     }
-    if(!live){Warn("服务启动失败，请确认端口、证书和配置。若已运行旧版服务，请先停止旧版或用其他端口新建独立节点。\n"+config);Profile();Close();return;}
+    if(exiting)return;
+   if(live)lifetime.Text="独立服务    ·    × 最小化";
+   if(exiting)return;if(!live){Warn("服务启动失败，请确认端口、证书和配置。若已运行旧版服务，请先停止旧版或用其他端口新建独立节点。\n"+config);Profile();ExitNow();return;}
    }
    RefreshGraph();ticker.Tick+=(o,e)=>RefreshGraph();ticker.Start();
-  }catch(Exception e){Warn(e.Message);Close();}
+  }catch(Exception e){if(!exiting){Warn(e.Message);ExitNow();}}
  }
  void Render(string file){
   graph=json.Deserialize<Graph>(Cli("topology -json"));Draw();SaveFrame(file);
@@ -429,7 +476,7 @@ partial class Desk : Window {
    };
    return app.Run();
   }
-  desk.Loaded+=(s,e)=>desk.Launch();
+  app.SessionEnding+=(s,e)=>desk.exiting=true;desk.Loaded+=(s,e)=>desk.Launch();
   return app.Run(desk);
  }
 }

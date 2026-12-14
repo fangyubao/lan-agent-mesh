@@ -286,7 +286,7 @@ partial class Desk {
    hint.Text=total+" 项    ·    "+(localFiles?"磁盘仅本机可见，只有明确授权的文件夹才会共享。":"只读访问    ·    仅显示对方授权给本机的目录。")+"    单击文件预览文本";
   }catch(Exception ex){
    if(ticket!=navigation)return;
-   hint.Text=disk!=""?"无法打开目录，请检查访问权限或磁盘状态。":"请确认两端已停止旧版后台服务并启动 Preview 3，目录可用且仍有授权。";
+   hint.Text=disk!=""?"无法打开目录，请检查访问权限或磁盘状态。":"请确认两端已停止旧版后台服务并启动 0.4.0，目录可用且仍有授权。";
    hint.ToolTip=ex.Message;
   }
  }

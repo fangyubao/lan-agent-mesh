@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$setup = Join-Path $root 'dist\LAN-Agent-Mesh-0.4.0-preview.3-win-x64-Setup.exe'
+$setup = Join-Path $root 'dist\LAN-Agent-Mesh-0.4.0-win-x64-Setup.exe'
 $app = Join-Path $env:LOCALAPPDATA 'Programs\LAN Agent Mesh'
 $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'LAN Agent Mesh.lnk'
 $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\LANAgentMesh'

@@ -1,10 +1,10 @@
 # 设备和 Agent 管理
 
-Windows x64 可[下载离线安装程序](https://github.com/fangyubao/lan-agent-mesh/releases/download/v0.4.0-preview.3/LAN-Agent-Mesh-0.4.0-preview.3-win-x64-Setup.exe)，或使用便携版的 `dist/MeshDesk.exe`。它是本机 WPF 程序，与旁边的 `mesh-daemon-windows-amd64.exe` 配套使用，依赖系统的 .NET Framework 4.8。Linux x64 使用 `dist/mesh-daemon-linux-amd64`。设备管理、MCP 和原有 REST/CLI 都连接本机服务。
+Windows x64 可[下载离线安装程序](https://github.com/fangyubao/lan-agent-mesh/releases/download/v0.4.0/LAN-Agent-Mesh-0.4.0-win-x64-Setup.exe)，或使用便携版的 `dist/MeshDesk.exe`。它是本机 WPF 程序，与旁边的 `mesh-daemon-windows-amd64.exe` 配套使用，依赖系统的 .NET Framework 4.8。Linux x64 使用 `dist/mesh-daemon-linux-amd64`。设备管理、MCP 和原有 REST/CLI 都连接本机服务。
 
 ![实测拓扑](topology.png)
 
-截图来自两个 Windows 测试节点和一台 Linux 主机，Agent 名称为测试身份。
+截图来自同一台 Windows 主机上独立运行的三个测试节点，Agent 名称为测试身份。
 
 [按设备和聊天浏览共享文件夹](FILES.md)
 
@@ -73,9 +73,9 @@ Linux 同样提供 `device add`、`topology` 和 `topology -json`。添加成功
 
 安装程序会把三个程序安装到 `%LOCALAPPDATA%\Programs\LAN Agent Mesh`，并创建开始菜单入口。安装时无需联网。首次启动后再配置设备。安装版不会移动便携版文件，已指向便携版的 MCP 项目如要切换，请更新客户端路径。
 
-重装或卸载前，请关闭桌面端与使用该客户端的 Agent。关闭窗口后后台服务仍会运行，请确认任务已结束，再停止安装目录下的 `mesh-daemon-windows-amd64.exe`。在 Windows 设置的“已安装的应用”中卸载 LAN Agent Mesh 会保留节点数据及项目 MCP 配置。自动部署可使用安装程序的 `/S` 参数，静默安装不会自动启动程序。
+重装或卸载前，请确认任务已结束，点击「彻底退出」并关闭使用该客户端的 Agent。如果使用独立服务或旧版桌面端，请另外停止安装目录下的 `mesh-daemon-windows-amd64.exe`。在 Windows 设置的“已安装的应用”中卸载 LAN Agent Mesh 会保留节点数据及项目 MCP 配置。自动部署可使用安装程序的 `/S` 参数，静默安装不会自动启动程序。
 
-便携版请将 `MeshDesk.exe`、`MeshConnect.exe` 和 `mesh-daemon-windows-amd64.exe` 保持在同一目录。优先复用本机客户端，无需联网。若执行提示词时客户端已缺失，接入助手会检查用户缓存，再用已授权的 GitHub CLI 从 `fangyubao/lan-agent-mesh` 仓库下载固定版本 `v0.4.0-preview.1`。它会校验压缩包和客户端的 SHA-256，仅提取 Windows x64 客户端到当前用户的缓存。下载失败时可重新运行离线安装程序或恢复完整便携包。不要把访问凭据粘贴到聊天。
+便携版请将 `MeshDesk.exe`、`MeshConnect.exe` 和 `mesh-daemon-windows-amd64.exe` 保持在同一目录。优先复用本机客户端，无需联网。若执行提示词时客户端已缺失，接入助手会检查用户缓存，再通过 HTTPS 从 GitHub 的 `v0.4.0` 发布页获取独立的 `mesh-daemon-windows-amd64.exe`。只有 SHA-256 与构建助手时固定的客户端摘要一致，才会安装到当前用户缓存。无需 GitHub CLI。下载失败时可重新运行离线安装程序或恢复完整便携包。不要把访问凭据粘贴到聊天。
 
 接入助手不创建第二个节点，必须能够访问发出提示词的本机配置和正在运行的服务。若换到另一台电脑，请用「邀请设备」和「添加设备」。宿主程序本身需已安装，提示词安装的是项目的 Mesh 接入能力。
 
@@ -95,7 +95,7 @@ Linux 同样提供 `device add`、`topology` 和 `topology -json`。添加成功
 
 ## 5. 兼容性与边界
 
-- 此预览版与 0.3.1 分开放置。建议先新建独立配置。`setup` 不会覆盖已有文件。未配置环境变量时沿用旧版默认路径。桌面右上角「节点配置」可以另选或新建文件。已有服务运行时，另一个本机节点必须使用不同端口。关闭窗口会保留后台服务供 Agent 使用。对后台服务有生命周期管理要求时，请先从终端运行 daemon，再启动桌面端。
+- 升级时请为旧版本保留配置备份。建议先新建独立配置。`setup` 不会覆盖已有文件。未配置环境变量时沿用旧版默认路径。桌面右上角「节点配置」可以另选或新建文件。已有服务运行时，另一个本机节点必须使用不同端口。点击 × 将窗口最小化到任务栏。点击「彻底退出」会关闭当前窗口并停止它启动的服务。需要独立运行服务时，请先从终端运行 daemon，再启动桌面端。
 - 新节点启用 `share_topology`，与可信网络共享设备名和 ID、连接关系以及 Agent 的 ID、名称、运行时、在线状态和能力。拓扑接口不返回本地令牌、配对令牌、证书、任务内容或文件。来自间接节点的元数据仅用于展示，不是身份凭证。配对本身会授予现有 Mesh 节点权限，请只接受可信设备的邀请。旧配置默认未开启拓扑共享，旧节点可能显示离线。
 - 本版本使用绑定 IP 的独立自签名证书，有效期三年，邀请时固定对方证书。请使用稳定的局域网 IP。证书或地址更换后需要重新配对。当前没有一键撤销入口，解除配对需停服后在双方配置的 peers 中移除对方，检查相关 owner_nodes 并重启。通过受信任的机器管理配置文件。
-- 这是小型可信局域网预览版。单份拓扑报告最多 1024 个节点、每节点最多 1024 条身份记录，最大 4 MiB。未做大规模或长期在线测试。两台机器的防火墙和路由设置不会被本程序修改。
+- 适用于小型可信局域网。单份拓扑报告最多 1024 个节点、每节点最多 1024 条身份记录，最大 4 MiB。未做大规模或长期在线测试。两台机器的防火墙和路由设置不会被本程序修改。

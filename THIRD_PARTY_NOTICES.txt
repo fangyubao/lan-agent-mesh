@@ -479,3 +479,11 @@ DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
 THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+Desktop and installer icon
+Doraemon by Yan Liu (https://twitter.com/abbpandalyn)
+Source: https://www.svgrepo.com/svg/436017/doraemon/
+License listed by the source: CC Attribution
+https://www.svgrepo.com/page/licensing/#CC%20Attribution
+Converted to multi-resolution Windows ICO. No affiliation or endorsement is implied.

@@ -3,7 +3,6 @@
 package main
 
 import (
-	"archive/zip"
 	"bytes"
 	"context"
 	"crypto/sha256"
@@ -12,6 +11,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -21,13 +21,13 @@ import (
 )
 
 const (
-	binary      = "mesh-daemon-windows-amd64.exe"
-	repo        = "fangyubao/lan-agent-mesh"
-	release     = "v0.4.0-preview.1"
-	archive     = "lan-agent-mesh-0.4.0-preview.1.zip"
-	archiveHash = "1c15f5efb1a3a1cfe41f06934645f5a673eaed43f2a68747d91da9b80d42016e"
-	binaryHash  = "c6b37d6bdced786d8882af8b073ec3ee3d66f49781ed9fdd6fa9f6497a3d6f4d"
+	binary  = "mesh-daemon-windows-amd64.exe"
+	repo    = "fangyubao/lan-agent-mesh"
+	release = "v0.4.0"
 )
+
+// The Windows build pins the exact client shipped with this helper.
+var binaryHash string
 
 type spec struct {
 	Command string            `json:"command"`
@@ -207,11 +207,14 @@ func runtimePath(dir string) (string, string, error) {
 	if st, err := os.Stat(path); err == nil && st.Mode().IsRegular() {
 		return path, "local", nil
 	}
+	if len(binaryHash) != 64 {
+		return "", "", errors.New("missing pinned client digest; reinstall the complete Windows package")
+	}
 	cache, err := os.UserCacheDir()
 	if err != nil {
 		return "", "", err
 	}
-	dst := filepath.Join(cache, "LANAgentMesh", "clients", release)
+	dst := filepath.Join(cache, "LANAgentMesh", "clients", release, binaryHash)
 	path = filepath.Join(dst, binary)
 	if _, err = os.Stat(path); err == nil {
 		return path, "cached", checkHash(path, binaryHash)
@@ -219,60 +222,34 @@ func runtimePath(dir string) (string, string, error) {
 	if err = os.MkdirAll(dst, 0700); err != nil {
 		return "", "", err
 	}
-	temp, err := os.MkdirTemp(dst, "fetch-")
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, "GET", "https://github.com/"+repo+"/releases/download/"+release+"/"+binary, nil)
 	if err != nil {
 		return "", "", err
 	}
-	defer os.RemoveAll(temp)
-	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
-	defer cancel()
-	cmd := exec.CommandContext(ctx, "gh", "release", "download", release, "--repo", repo, "--pattern", archive, "--dir", temp)
-	cmd.Dir = temp
-	cmd.Env = append(os.Environ(), "GH_PROMPT_DISABLED=1", "GH_HOST=github.com")
-	if cmd.Run() != nil {
-		return "", "", errors.New("download failed; check GitHub CLI access to the private repository or restore the local release")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return "", "", fmt.Errorf("download client from GitHub: %w", err)
 	}
-	if err = extract(filepath.Join(temp, archive), path); err != nil {
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return "", "", fmt.Errorf("client download failed (%s); restore the offline installation", resp.Status)
+	}
+	f, err := os.CreateTemp(dst, "fetch-*")
+	if err != nil {
+		return "", "", err
+	}
+	defer os.Remove(f.Name())
+	_, err = io.Copy(f, io.LimitReader(resp.Body, 64<<20))
+	if err = errors.Join(err, f.Close()); err != nil {
+		return "", "", err
+	}
+	if err = checkHash(f.Name(), binaryHash); err != nil {
+		return "", "", err
+	}
+	if err = os.Rename(f.Name(), path); err != nil && checkHash(path, binaryHash) != nil {
 		return "", "", err
 	}
 	return path, "downloaded", nil
-}
-
-func extract(src, dst string) error {
-	if err := checkHash(src, archiveHash); err != nil {
-		return err
-	}
-	z, err := zip.OpenReader(src)
-	if err != nil {
-		return err
-	}
-	defer z.Close()
-	for _, item := range z.File {
-		if item.Name != "lan-agent-mesh/dist/"+binary {
-			continue
-		}
-		in, err := item.Open()
-		if err != nil {
-			return err
-		}
-		defer in.Close()
-		tmp := filepath.Join(filepath.Dir(src), binary)
-		out, err := os.OpenFile(tmp, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0700)
-		if err != nil {
-			return err
-		}
-		_, err = io.Copy(out, in)
-		closeErr := out.Close()
-		if err != nil {
-			return err
-		}
-		if closeErr != nil {
-			return closeErr
-		}
-		if err = checkHash(tmp, binaryHash); err != nil {
-			return err
-		}
-		return os.Rename(tmp, dst)
-	}
-	return errors.New("client is missing from verified release")
 }

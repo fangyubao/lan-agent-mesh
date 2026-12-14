@@ -12,7 +12,7 @@
 
 ## 授权与撤销
 
-1. 两端启动 Preview 3 服务并完成配对。升级时先停止旧后台服务，关闭 MeshDesk 窗口后服务可能仍在运行。
+1. 两端启动 0.4.0 服务并完成配对。升级时先停止旧后台服务，关闭 MeshDesk 窗口后服务可能仍在运行。
 2. 选本机。要共享到某场聊天，先点本机 Agent 和聊天标签。要跨聊天共享，请选「设备文件」。
 3. 点击「共享文件夹」，选择允许访问的设备及一个专用目录。默认「仅本机」。再授权另一台设备时重复添加。聊天共享只允许已配对的参与设备。
 4. 在对方的浏览器中选来源设备，切到相应的设备或聊天标签。暂停或结束聊天会阻止远端继续访问该聊天目录。点击本机根目录中的「取消共享」可撤销对应授权，保留源文件。
@@ -23,7 +23,7 @@
 
 ## Linux 与命令行
 
-Linux x64 下载 [服务程序](https://github.com/fangyubao/lan-agent-mesh/releases/download/v0.4.0-preview.3/mesh-daemon-linux-amd64)，执行 `chmod +x mesh-daemon-linux-amd64`。按照[配对指南](NETWORK.md)启动并配对。使用相同的 `MESH_CONFIG`，在另一个终端运行以下命令。请将示例节点、目录和 ID 换为实际值。
+Linux x64 下载 [服务程序](https://github.com/fangyubao/lan-agent-mesh/releases/download/v0.4.0/mesh-daemon-linux-amd64)，执行 `chmod +x mesh-daemon-linux-amd64`。按照[配对指南](NETWORK.md)启动并配对。使用相同的 `MESH_CONFIG`，在另一个终端运行以下命令。请将示例节点、目录和 ID 换为实际值。
 
 ```bash
 mesh=./mesh-daemon-linux-amd64

@@ -7,7 +7,7 @@ Push-Location $Daemon
 try {
     go test ./...
     if ($LASTEXITCODE -ne 0) { throw "Go tests failed" }
-    go build -trimpath -ldflags="-s -w" -o (Join-Path $Dist "mesh-daemon-windows-amd64.exe") ./cmd/mesh-daemon
+    go build -buildvcs=false -trimpath -ldflags="-s -w" -o (Join-Path $Dist "mesh-daemon-windows-amd64.exe") ./cmd/mesh-daemon
     if ($LASTEXITCODE -ne 0) { throw "Build failed" }
 } finally {
     Pop-Location

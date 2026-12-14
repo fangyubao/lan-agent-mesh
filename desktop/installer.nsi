@@ -6,7 +6,7 @@ SetCompressor /SOLID zlib
 !include "x64.nsh"
 
 !define PRODUCT "LAN Agent Mesh"
-!define VERSION "0.4.0-preview.3"
+!define VERSION "0.4.0"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\LANAgentMesh"
 !define HOME "$LOCALAPPDATA\Programs\LAN Agent Mesh"
 !define CLI "mesh-daemon-windows-amd64.exe"
@@ -15,15 +15,15 @@ Name "${PRODUCT}"
 OutFile "..\dist\LAN-Agent-Mesh-${VERSION}-win-x64-Setup.exe"
 InstallDir "${HOME}"
 BrandingText "MeshDesk  |  ${VERSION}"
-VIProductVersion "0.4.0.3"
+VIProductVersion "0.4.0.0"
 VIAddVersionKey "ProductName" "${PRODUCT}"
 VIAddVersionKey "ProductVersion" "${VERSION}"
-VIAddVersionKey "FileVersion" "0.4.0.3"
+VIAddVersionKey "FileVersion" "0.4.0.0"
 VIAddVersionKey "FileDescription" "LAN Agent Mesh Windows x64 Setup"
 VIAddVersionKey "LegalCopyright" "Copyright 2026 LAN Agent Mesh contributors"
 
-!define MUI_ICON "${NSISDIR}\Contrib\Graphics\Icons\modern-install-blue.ico"
-!define MUI_UNICON "${NSISDIR}\Contrib\Graphics\Icons\modern-uninstall-blue.ico"
+!define MUI_ICON "MeshDesk.ico"
+!define MUI_UNICON "MeshDesk.ico"
 !define MUI_WELCOMEPAGE_TEXT "$(Welcome)"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
