@@ -18,8 +18,8 @@ using IOPath=System.IO.Path;
 
 [assembly: System.Reflection.AssemblyTitle("LAN Agent Mesh")]
 [assembly: System.Reflection.AssemblyProduct("LAN Agent Mesh")]
-[assembly: System.Reflection.AssemblyVersion("0.4.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("0.4.0.0")]
+[assembly: System.Reflection.AssemblyVersion("0.4.1.0")]
+[assembly: System.Reflection.AssemblyFileVersion("0.4.1.0")]
 
 public class Agent {
  public string id,name,runtime;
@@ -132,6 +132,7 @@ partial class Desk : Window {
   return new TextBox{Text=val,FontSize=14,Height=multi?108:38,VerticalContentAlignment=VerticalAlignment.Center,TextWrapping=multi?TextWrapping.Wrap:TextWrapping.NoWrap,VerticalScrollBarVisibility=multi?ScrollBarVisibility.Auto:ScrollBarVisibility.Hidden,BorderBrush=C("#BBCADA"),Padding=new Thickness(9,4,9,4)};
  }
  Window Modal(string title,string hint,out StackPanel content){
+  copySequence++;
   content=new StackPanel{Margin=new Thickness(26)};
   var w=new Window{Title="LAN Agent Mesh",Width=500,SizeToContent=SizeToContent.Height,Owner=this,Content=content,WindowStartupLocation=WindowStartupLocation.CenterOwner,ResizeMode=ResizeMode.NoResize,FontFamily=FontFamily};
   content.Children.Add(T(title,21,ink,true));
@@ -187,7 +188,10 @@ partial class Desk : Window {
   var w=Modal("邀请设备","在另一台设备的「添加设备」中粘贴下方邀请串。仅限一台设备，10 分钟有效。再次生成会让之前的邀请失效，请通过可信渠道传递。",out p);
   var data=Input(Cli("device invite"),true);data.IsReadOnly=true;
   Field(p,"本机邀请串",data);
-  p.Children.Add(Btn("复制邀请串",()=>{Clipboard.SetText(data.Text);w.Close();},true));w.ShowDialog();
+  var status=T("复制后请通过可信渠道把邀请串发给另一台设备。",13,muted);
+  status.TextWrapping=TextWrapping.Wrap;p.Children.Add(status);
+  CopyControls(w,p,data,status,"复制邀请串","已复制邀请串",false,true);
+  w.ShowDialog();
  }
  void Join(){
   StackPanel p;
@@ -239,18 +243,8 @@ partial class Desk : Window {
   output.Padding=new Thickness(13);output.Background=C(light);output.Foreground=C(ink);
   output.FontSize=13;output.IsReadOnlyCaretVisible=true;
   p.Children.Add(output);
-  Action copy=()=>{
-   try{
-    Clipboard.SetText(prompt);
-    status.Text="已复制提示词。粘贴到要接入的项目聊天里，发送即可。";
-    status.Foreground=C(green);
-   }catch(System.Runtime.InteropServices.ExternalException){
-    status.Text="剪贴板正忙，请点击下方按钮重试，或选中提示词按 Ctrl+C。";
-    status.Foreground=C(muted);output.Focus();output.SelectAll();
-   }
-  };
-  p.Children.Add(Pad(Btn("复制提示词",copy,true),0,16,0,0));
-  copy();w.ShowDialog();
+  CopyControls(w,p,output,status,"复制提示词","已复制提示词。粘贴到要接入的项目聊天里，发送即可。",true,false);
+  w.ShowDialog();
  }
  static string Route(Device n){
   switch(n.route){case "local":return "本机";case "direct":return "已直连";case "peer_poll":return "已配对 · 轮询";case "indirect":return "间接可见";default:return "离线";}
@@ -346,11 +340,11 @@ partial class Desk : Window {
    if(a.capabilities!=null&&a.capabilities.Length>0){var caps=Pad(T(String.Join(" / ",a.capabilities),12,blue),16,5,0,0);caps.TextWrapping=TextWrapping.Wrap;info.Children.Add(caps);}
    info.ToolTip="点击复制 node_id 和 agent_id";
    var frame=Pad(Box(info,light,7,11),0,0,0,8);frame.Cursor=Cursors.Hand;
-   frame.MouseLeftButtonUp+=(o,e)=>{try{Clipboard.SetText(json.Serialize(new{node_id=here.node_id,agent_id=a.id}));stamp.Text="已复制 Agent 地址";}catch(Exception ex){Warn(ex.Message);}};
+   frame.MouseLeftButtonUp+=(o,e)=>CopyAddress("Agent 地址",json.Serialize(new{node_id=here.node_id,agent_id=a.id}));
    inspect.Children.Add(frame);
   }
   if(!here.agents.Any())inspect.Children.Add(Pad(T("等待 Agent 客户端发送心跳",12,muted),0,4,0,8));
-  inspect.Children.Add(Pad(Btn("复制节点 ID",()=>Clipboard.SetText(here.node_id)),0,12,0,0));
+  inspect.Children.Add(Pad(Btn("复制节点 ID",()=>CopyAddress("节点 ID",here.node_id)),0,12,0,0));
   if(here.node_id==graph.self)inspect.Children.Add(Pad(Btn("接入本机 Agent",Register,true),0,10,0,0));
  }
  void Build(){
@@ -370,7 +364,7 @@ partial class Desk : Window {
   DockTo(top,Pad(quit,9,0,0,0),Dock.Right);
   var choose=Btn("节点配置",Profile);
   choose.ToolTip=config;DockTo(top,choose,Dock.Right);
-  lifetime=T("0.4.0    ·    × 最小化",12,"#C0D8F4",true);
+  lifetime=T("0.4.1    ·    × 最小化",12,"#C0D8F4",true);
   DockTo(top,Pad(lifetime,8,0,16,0),Dock.Right);
   top.Children.Add(new Border());
   DockTo(shell,Box(top,"#112743",0),Dock.Top);

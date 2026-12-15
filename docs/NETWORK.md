@@ -1,12 +1,14 @@
 # 设备和 Agent 管理
 
-Windows x64 可[下载离线安装程序](https://github.com/fangyubao/lan-agent-mesh/releases/download/v0.4.0/LAN-Agent-Mesh-0.4.0-win-x64-Setup.exe)，或使用便携版的 `dist/MeshDesk.exe`。它是本机 WPF 程序，与旁边的 `mesh-daemon-windows-amd64.exe` 配套使用，依赖系统的 .NET Framework 4.8。Linux x64 使用 `dist/mesh-daemon-linux-amd64`。设备管理、MCP 和原有 REST/CLI 都连接本机服务。
+Windows x64 可[下载离线安装程序](https://github.com/fangyubao/lan-agent-mesh/releases/download/v0.4.1/LAN-Agent-Mesh-0.4.1-win-x64-Setup.exe)，或使用便携版的 `dist/MeshDesk.exe`。它是本机 WPF 程序，与旁边的 `mesh-daemon-windows-amd64.exe` 配套使用，依赖系统的 .NET Framework 4.8。Linux x64 使用 `dist/mesh-daemon-linux-amd64`。设备管理、MCP 和原有 REST/CLI 都连接本机服务。
 
 ![实测拓扑](topology.png)
 
 截图来自同一台 Windows 主机上独立运行的三个测试节点，Agent 名称为测试身份。
 
 [按设备和聊天浏览共享文件夹](FILES.md)
+
+如果出现「剪贴板暂时不可用」，请保留当前邀请窗口，等待其他应用释放剪贴板后点击「重试复制」或按 Ctrl+C。复制失败不会重新签发邀请。邀请过期时才需要再次生成。
 
 ## 1. 在第一台机器上创建节点
 
@@ -75,7 +77,7 @@ Linux 同样提供 `device add`、`topology` 和 `topology -json`。添加成功
 
 重装或卸载前，请确认任务已结束，点击「彻底退出」并关闭使用该客户端的 Agent。如果使用独立服务或旧版桌面端，请另外停止安装目录下的 `mesh-daemon-windows-amd64.exe`。在 Windows 设置的“已安装的应用”中卸载 LAN Agent Mesh 会保留节点数据及项目 MCP 配置。自动部署可使用安装程序的 `/S` 参数，静默安装不会自动启动程序。
 
-便携版请将 `MeshDesk.exe`、`MeshConnect.exe` 和 `mesh-daemon-windows-amd64.exe` 保持在同一目录。优先复用本机客户端，无需联网。若执行提示词时客户端已缺失，接入助手会检查用户缓存，再通过 HTTPS 从 GitHub 的 `v0.4.0` 发布页获取独立的 `mesh-daemon-windows-amd64.exe`。只有 SHA-256 与构建助手时固定的客户端摘要一致，才会安装到当前用户缓存。无需 GitHub CLI。下载失败时可重新运行离线安装程序或恢复完整便携包。不要把访问凭据粘贴到聊天。
+便携版请将 `MeshDesk.exe`、`MeshConnect.exe` 和 `mesh-daemon-windows-amd64.exe` 保持在同一目录。优先复用本机客户端，无需联网。若执行提示词时客户端已缺失，接入助手会检查用户缓存，再通过 HTTPS 从 GitHub 的 `v0.4.1` 发布页获取独立的 `mesh-daemon-windows-amd64.exe`。只有 SHA-256 与构建助手时固定的客户端摘要一致，才会安装到当前用户缓存。无需 GitHub CLI。下载失败时可重新运行离线安装程序或恢复完整便携包。不要把访问凭据粘贴到聊天。
 
 接入助手不创建第二个节点，必须能够访问发出提示词的本机配置和正在运行的服务。若换到另一台电脑，请用「邀请设备」和「添加设备」。宿主程序本身需已安装，提示词安装的是项目的 Mesh 接入能力。
 

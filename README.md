@@ -1,8 +1,10 @@
-# LAN Agent Mesh · MeshDesk 0.4.0
+# LAN Agent Mesh · MeshDesk 0.4.1
 
-**[下载 Windows x64 离线安装程序（8.7 MB）](https://github.com/fangyubao/lan-agent-mesh/releases/download/v0.4.0/LAN-Agent-Mesh-0.4.0-win-x64-Setup.exe)** · [便携 ZIP、Linux x64 和校验值](https://github.com/fangyubao/lan-agent-mesh/releases/tag/v0.4.0)
+**[下载 Windows x64 离线安装程序（8.7 MB）](https://github.com/fangyubao/lan-agent-mesh/releases/download/v0.4.1/LAN-Agent-Mesh-0.4.1-win-x64-Setup.exe)** · [便携 ZIP、Linux x64 和校验值](https://github.com/fangyubao/lan-agent-mesh/releases/tag/v0.4.1)
 
 双击安装程序，从开始菜单打开 LAN Agent Mesh。无需解压、管理员权限或 Go 环境。需要 .NET Framework 4.8 或更高版本。安装程序尚未签名，Windows 可能提示未知发布者。
+
+**0.4.1 修复 Windows 复制失败**。复制邀请串、节点 ID、Agent 地址或接入提示词时，剪贴板被占用会自动重试。若仍不可用，窗口会保留并选中原文。稍后点击「重试复制」即可，无需重新生成邀请。配套服务与 MCP 保持 0.4.0。
 
 **接入本机 Agent**。点击桌面端本机节点的「接入本机 Agent」，把自动复制的提示词发到目标项目聊天。已连接时直接验证，缺少客户端时按需安装。详见[项目接入流程](docs/NETWORK.md#把一段提示词发到目标项目)。
 
@@ -10,7 +12,7 @@
 
 **窗口和服务**。点击右上角 × 将窗口最小化到任务栏，节点保持在线。点击「彻底退出」会关闭当前窗口，停止它启动的服务。顶部显示「独立服务」时，服务由其他进程启动，会继续运行。多个节点窗口各自独立。Agent 宿主启动的 stdio 客户端由宿主管理。
 
-**升级旧版**。请先完成当前任务、退出旧桌面与 Agent 客户端，并停止旧版后台服务。旧版点 × 后可能留下服务。升级后从开始菜单打开 LAN Agent Mesh。跨设备浏览请将两端升级到 0.4.0。
+**升级旧版**。请先完成当前任务、点击「彻底退出」关闭桌面并退出使用该程序的 Agent 客户端，并停止旧版后台服务。旧版点 × 后可能留下服务。升级后从开始菜单打开 LAN Agent Mesh。跨设备浏览请将两端升级到 0.4.0。
 
 ![文件浏览器](docs/files.png)
 

@@ -23,7 +23,7 @@ import (
 const (
 	binary  = "mesh-daemon-windows-amd64.exe"
 	repo    = "fangyubao/lan-agent-mesh"
-	release = "v0.4.0"
+	release = "v0.4.1"
 )
 
 // The Windows build pins the exact client shipped with this helper.

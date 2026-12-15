@@ -23,7 +23,7 @@
 
 ## Linux 与命令行
 
-Linux x64 下载 [服务程序](https://github.com/fangyubao/lan-agent-mesh/releases/download/v0.4.0/mesh-daemon-linux-amd64)，执行 `chmod +x mesh-daemon-linux-amd64`。按照[配对指南](NETWORK.md)启动并配对。使用相同的 `MESH_CONFIG`，在另一个终端运行以下命令。请将示例节点、目录和 ID 换为实际值。
+Linux x64 下载 [服务程序](https://github.com/fangyubao/lan-agent-mesh/releases/download/v0.4.1/mesh-daemon-linux-amd64)，执行 `chmod +x mesh-daemon-linux-amd64`。按照[配对指南](NETWORK.md)启动并配对。使用相同的 `MESH_CONFIG`，在另一个终端运行以下命令。请将示例节点、目录和 ID 换为实际值。
 
 ```bash
 mesh=./mesh-daemon-linux-amd64
